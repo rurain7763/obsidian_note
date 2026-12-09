@@ -164,8 +164,10 @@ void FModelBake::SerializeModelData(FStructuredArchive::FRecord& Record, FModelD
 }
 ```
 
-## 프로젝트 스크린샷
+## 기능별 실행 스크린샷
 
-Level Sequencer 패널을 연 에디터 화면. 시퀀스 에셋을 불러오기 전 상태다.
+### 카메라 컷과 페이드 타임라인
 
-![[JUNGLE/프로젝트 스크린샷/week09.jpg]]
+SequencerCameraCutTest 에셋을 열어 두 카메라의 컷 구간과 Fade 트랙을 표시했다. 타임라인 영역을 발췌했다.
+
+![[JUNGLE/프로젝트 스크린샷/week09-camera-cut-fade.png]]

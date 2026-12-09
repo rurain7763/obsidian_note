@@ -43,8 +43,10 @@ float2 FilterRadiusUV = FilterRadiusLocalUV * LocalToAtlasUV;
 return PCF(PoissonSampleCount, Coordinates, FilterRadiusUV, DepthBias, Atlas, Shadow.AtlasIndex, ShadowSampler);
 ```
 
-## 프로젝트 스크린샷
+## 기능별 실행 스크린샷
 
-Hitori 에디터 기본 화면. Forward·Phong·Tiled 설정이 보이며, 그림자 비교 장면은 포함되지 않았다.
+### PCF·PCSS 그림자 테스트 씬
 
-![[JUNGLE/프로젝트 스크린샷/week08.jpg]]
+Demo_5_PCF_PCSS 씬의 뷰포트 확대. 가림 물체에서 뻗는 그림자와 떠 있는 구체 아래의 그림자 경계를 확인할 수 있다.
+
+![[JUNGLE/프로젝트 스크린샷/week08-pcf-pcss.png]]
