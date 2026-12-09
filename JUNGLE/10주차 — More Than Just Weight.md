@@ -112,8 +112,16 @@ bool UBlendSpace1D::GetSamples(const FVector& Position, FBlendSampleData* OutSam
 }
 ```
 
-## 프로젝트 스크린샷
+## 기능별 실행 스크린샷
 
-Decals와 Skeletal Mesh 표시 옵션이 있는 Hitori 에디터 화면.
+### Decals 켜기
 
-![[JUNGLE/프로젝트 스크린샷/week10.jpg]]
+DecalProjectionDemo에서 바닥 이음새를 가로질러 얼룩 텍스처가 투영된다.
+
+![[JUNGLE/프로젝트 스크린샷/week10-decal-projection.jpg]]
+
+### Decals 끄기
+
+같은 카메라 구도에서 Decals를 끄면 바닥의 얼룩이 사라진다.
+
+![[JUNGLE/프로젝트 스크린샷/week10-decal-off.jpg]]

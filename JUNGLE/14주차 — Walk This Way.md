@@ -60,8 +60,10 @@ VertexFactory.LandscapeConstants.UpNeighborLOD = UpNeighborLOD;
 VertexFactory.LandscapeConstants.BotNeighborLOD = BotNeighborLOD;
 ```
 
-## 프로젝트 스크린샷
+## 기능별 실행 스크린샷
 
-LandscapeActor와 NavMesh 관련 액터가 로드된 Main.scene 편집 화면. 지형 LOD 시각화는 포함되지 않았다.
+### 지형 재질 렌더링
 
-![[JUNGLE/프로젝트 스크린샷/week14.jpg]]
+SplatTest에서 암석, 초지, 물가가 만나는 구간을 확인했다.
+
+![[JUNGLE/프로젝트 스크린샷/week14-landscape-splat.jpg]]
