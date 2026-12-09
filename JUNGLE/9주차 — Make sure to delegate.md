@@ -163,3 +163,9 @@ void FModelBake::SerializeModelData(FStructuredArchive::FRecord& Record, FModelD
     SerializeArray<FModelVertexInfluences>(Record, "VertexInfluencesList", ModelData.VertexInfluencesList, SerializeModelVertexInfluences);
 }
 ```
+
+## 프로젝트 스크린샷
+
+Level Sequencer 패널을 연 에디터 화면. 시퀀스 에셋을 불러오기 전 상태다.
+
+![[JUNGLE/프로젝트 스크린샷/week09.jpg]]

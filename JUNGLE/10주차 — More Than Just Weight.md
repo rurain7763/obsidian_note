@@ -111,3 +111,9 @@ bool UBlendSpace1D::GetSamples(const FVector& Position, FBlendSampleData* OutSam
     return false;
 }
 ```
+
+## 프로젝트 스크린샷
+
+Decals와 Skeletal Mesh 표시 옵션이 있는 Hitori 에디터 화면.
+
+![[JUNGLE/프로젝트 스크린샷/week10.jpg]]

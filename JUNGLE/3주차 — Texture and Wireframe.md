@@ -49,3 +49,9 @@ TSharedPtr<FAsset> FFontAssetLoader::LoadAsset(const FName& AssetName, FAssetSou
     return MakeShared<FFontAsset>(AssetName, Face, std::move(FileContent));
 }
 ```
+
+## 프로젝트 스크린샷
+
+도킹 에디터와 오브젝트 목록. 실행 창이 좁아 뷰포트 일부만 보인다.
+
+![[JUNGLE/프로젝트 스크린샷/week03.jpg]]

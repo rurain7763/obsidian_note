@@ -59,3 +59,9 @@ VertexFactory.LandscapeConstants.RightNeighborLOD = RightNeighborLOD;
 VertexFactory.LandscapeConstants.UpNeighborLOD = UpNeighborLOD;
 VertexFactory.LandscapeConstants.BotNeighborLOD = BotNeighborLOD;
 ```
+
+## 프로젝트 스크린샷
+
+LandscapeActor와 NavMesh 관련 액터가 로드된 Main.scene 편집 화면. 지형 LOD 시각화는 포함되지 않았다.
+
+![[JUNGLE/프로젝트 스크린샷/week14.jpg]]

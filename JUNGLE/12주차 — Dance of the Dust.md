@@ -47,3 +47,9 @@ void UParticleModuleVelocityCone::Spawn(const FSpawnContext& Ctx)
 ## 마감 후 후속 구현 · PhysX와 래그돌
 
 11월 22일, 같은 저장소에 PhysX 물리 씬과 래그돌 시뮬레이션을 통합했다. 스켈레톤과 물리 에셋을 연결하고, 테스트 액터에서 본과 물리 바디의 위치·회전을 비교하고 조인트 상태를 점검할 수 있게 했다. 13주차의 물리 과제와 이어지는 작업이다.
+
+## 프로젝트 스크린샷
+
+Particles 표시 옵션과 파티클 에셋 폴더를 연 Hitori 에디터 화면.
+
+![[JUNGLE/프로젝트 스크린샷/week12.jpg]]

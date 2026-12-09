@@ -41,3 +41,9 @@ for (int i = 0; i < GUObjectArray.size(); i++)
     }
 }
 ```
+
+## 프로젝트 스크린샷
+
+3D 월드 그리드와 프리미티브 배치·카메라 조작 패널.
+
+![[JUNGLE/프로젝트 스크린샷/week02.jpg]]

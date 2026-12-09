@@ -42,3 +42,9 @@ float2 FilterRadiusUV = FilterRadiusLocalUV * LocalToAtlasUV;
 
 return PCF(PoissonSampleCount, Coordinates, FilterRadiusUV, DepthBias, Atlas, Shadow.AtlasIndex, ShadowSampler);
 ```
+
+## 프로젝트 스크린샷
+
+Hitori 에디터 기본 화면. Forward·Phong·Tiled 설정이 보이며, 그림자 비교 장면은 포함되지 않았다.
+
+![[JUNGLE/프로젝트 스크린샷/week08.jpg]]

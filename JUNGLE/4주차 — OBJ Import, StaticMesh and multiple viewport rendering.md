@@ -65,3 +65,9 @@ float4 mainPS(PS_INPUT input) : SV_TARGET
     return float4(0, 0, 0, 0);
 }
 ```
+
+## 프로젝트 스크린샷
+
+정적 메시 에디터 빌드의 오브젝트 목록과 속성 패널. 실행 창이 좁아 뷰포트 일부만 보인다.
+
+![[JUNGLE/프로젝트 스크린샷/week04.jpg]]
