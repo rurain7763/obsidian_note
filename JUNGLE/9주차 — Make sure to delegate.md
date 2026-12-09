@@ -17,6 +17,7 @@
 - 멀티캐스트 델리게이트와 TSparseArray를 구현했다.
 - Lua 코루틴 스케줄러를 에디터에 연결하고 대기 조건, 재개 및 중단을 처리했다.
 - Lua 입력, 레벨 전환, 액터 스폰과 컴포넌트 검색을 바인딩하고 체력 HUD를 연결했다.
+- **게임 UI와 전투 스크립트** — JSON에서 UI 위젯을 읽고 Lua에서 레이아웃을 제어하도록 연결했다. 적 체력 HUD를 갱신하고, 적 탄환을 생성하는 스폰 경로도 추가했다.
 
 ## 핵심 코드
 
@@ -138,5 +139,27 @@ void UMovieSceneSequencePlayer::SetPlaybackPosition(float InTime)
     }
 
     ElapsedTime = FMath::Clamp(InTime, 0.f, MovieScene->GetDuration());
+}
+```
+
+## 마감 후 후속 구현 · FBX와 모델 캐시
+
+11월 1~2일, 같은 저장소에 FBX 임포트와 스켈레탈 메시 렌더링을 추가했다. 이후 FBX 임포터를 별도 모듈로 분리하고 정점·인덱스·본·정점별 영향 정보를 바이너리 모델 캐시에 저장하도록 했다. 10주차 과제 주제와 이어지는 작업이다.
+
+**모델 직렬화 · `Source/Runtime/Asset/ModelBake.cpp`**
+
+```cpp
+void FModelBake::SerializeModelData(FStructuredArchive::FRecord& Record, FModelData& ModelData)
+{
+    Record << SA_VALUE("IsSkeletal", ModelData.IsSkeletal);
+
+    SerializeArray<FVertexPNCT>(Record, "Vertices", ModelData.MeshData.Vertices, SerializeVertex);
+    SerializeArray<uint32>(Record, "Indices", ModelData.MeshData.Indices, [](FStructuredArchive::FRecord& Record, uint32& Value) { Record << SA_VALUE("Index", Value); });
+    SerializeArray<FMeshSection>(Record, "Sections", ModelData.MeshData.Sections, SerializeMeshSection);
+    SerializeArray<FMeshMaterialSlot>(Record, "MaterialSlots", ModelData.MeshData.MaterialSlots, SerializeMaterialSlot);
+    SerializeArray<FModelNode>(Record, "Nodes", ModelData.Nodes, SerializeModelNode);
+    SerializeArray<FModelBone>(Record, "Bones", ModelData.Bones, SerializeModelBone);
+    SerializeArray<FModelMesh>(Record, "Meshs", ModelData.Meshs, SerializeModelMesh);
+    SerializeArray<FModelVertexInfluences>(Record, "VertexInfluencesList", ModelData.VertexInfluencesList, SerializeModelVertexInfluences);
 }
 ```

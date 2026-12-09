@@ -17,6 +17,8 @@
 - 애니메이션 상태 전이에 Trigger와 Exit Time 조건을 추가했다.
 - NotifyState의 시작·진행·종료, 타임라인 편집 및 직렬화, Lua 콜백을 구현했다.
 - BlendSpace 플레이어에 Notify를 연결하고 스켈레탈 메시의 그림자 패스에 GPU 스키닝을 추가했다.
+- **에디터와 경로 처리** — 에디터에서 애니메이션 그래프를 수정할 때 반영되지 않는 문제를 고쳤다. 11월 13일에는 한글 파일 경로 처리와 씬 머티리얼 참조를 수정했다.
+- **애니메이션 그래프 기반** — 11월 10일 이전 저장소에서 구현한 그래프와 BlendSpace1D 기반은 [[10주차 — More Than Just Weight#마감 후 후속 구현 · 애니메이션 그래프와 BlendSpace1D]]에 기록했다.
 
 ## 핵심 코드
 
@@ -58,3 +60,7 @@ FAnimStateTransition* FAnimNode_StateMachine::EvaluateTransitions(const TArray<F
     return nullptr;
 }
 ```
+
+## 마감 후 후속 구현 · 파티클 런타임
+
+11월 14일, 같은 저장소에 모듈 기반 파티클 런타임과 스프라이트 렌더링을 추가했다. 파티클 회전과 회전 속도 모듈도 연결했다. 12주차 저장소에서는 이 기반 위에서 에셋 직렬화와 추가 모듈을 작업했다.

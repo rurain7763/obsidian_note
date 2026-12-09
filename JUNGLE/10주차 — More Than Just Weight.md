@@ -16,6 +16,7 @@
 - 엔진에 데칼 렌더링과 에디터 편집을 추가하고 페이드 효과와 렌더링 통계를 연결했다.
 - 서피스 프리패스의 깊이·오브젝트 마스크와 데칼 합성 경로를 구성했다.
 - 데칼과 빌보드를 결합한 FakeSpotLight 액터를 추가하고 머티리얼 공유 및 로드 호환성을 수정했다.
+- **FBX 연동** — 누락된 FBX 라이브러리를 포함했다. 마감 후인 11월 6일에는 FBX 임포터에 미터 단위 변환을 추가했다. 앞선 임포터와 모델 캐시 초기 구현은 [[9주차 — Make sure to delegate#마감 후 후속 구현 · FBX와 모델 캐시]]에 기록했다.
 
 ## 핵심 코드
 
@@ -58,5 +59,55 @@ void FSceneRenderer::RenderSurfacePrepass(const FSceneView& SceneView, const FSc
     }
 
     RenderCommand::EndRenderPass();
+}
+```
+
+## 마감 후 후속 구현 · 애니메이션 그래프와 BlendSpace1D
+
+11월 10일, 같은 저장소에 애니메이션 그래프, BlendSpace1D 런타임과 편집기를 추가했다. 입력 위치가 두 키 사이에 있으면 두 애니메이션의 보간 가중치를 반환하고, 범위 끝에서는 가장 가까운 끝 샘플을 사용한다.
+
+**샘플 가중치 계산 · `Source/Runtime/Animation/BlendSpace1D.cpp`**
+
+```cpp
+bool UBlendSpace1D::GetSamples(const FVector& Position, FBlendSampleData* OutSampleDatas, int32& OutSampleCount)
+{
+    if (Samples.IsEmpty())
+    {
+        return false;
+    }
+
+    for (int32 i = 0; i < Samples.Num() - 1; i++)
+    {
+        FBlendSample& A = Samples[i];
+        FBlendSample& B = Samples[i + 1];
+
+        if (Position.X >= A.SampleValue.X && Position.X <= B.SampleValue.X)
+        {
+            float Alpha = (Position.X - A.SampleValue.X) / (B.SampleValue.X - A.SampleValue.X);
+
+            OutSampleCount = 2;
+            OutSampleDatas[0] = FBlendSampleData{ A.Animation, 1.f - Alpha };
+            OutSampleDatas[1] = FBlendSampleData{ B.Animation, Alpha };
+            return true;
+        }
+    }
+
+    FBlendSample& Front = Samples.Front();
+    FBlendSample& Last = Samples.Last();
+
+    if (Position.X <= Front.SampleValue.X)
+    {
+        OutSampleCount = 1;
+        OutSampleDatas[0] = FBlendSampleData{ Front.Animation, 1.f };
+        return true;
+    }
+    else if (Position.X >= Last.SampleValue.X)
+    {
+        OutSampleCount = 1;
+        OutSampleDatas[0] = FBlendSampleData{ Last.Animation, 1.f };
+        return true;
+    }
+
+    return false;
 }
 ```
