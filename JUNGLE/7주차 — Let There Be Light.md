@@ -3,8 +3,13 @@
 ## 과제
 
 - LMS 과제 기간 종료 · 2026-10-15 10:00
-- [LMS 과제 원문](https://jungle-lms.krafton.com/learning/1852)
 - [팀 저장소](https://github.com/rurain7763/WEEK7TEAM5) · 로컬 폴더 `WEEK7TEAM5`
+
+### 필수 조건
+
+- Ambient·Directional·Point·Spot 광원을 구현하고 에디터에서 아이콘과 범위·방향을 시각화한다.
+- 하나의 조명 셰이더에서 Gouraud·Lambert·Blinn–Phong을 구현하고 Unlit을 포함한 뷰 모드를 제공한다.
+- Forward Shading에서 라이트 컬링을 적용해 조명 계산에 필요한 광원을 선별한다.
 
 ## 개인 구현
 

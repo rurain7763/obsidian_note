@@ -3,8 +3,14 @@
 ## 과제
 
 - LMS 과제 기간 종료 · 2026-12-03 10:00
-- [LMS 과제 원문](https://jungle-lms.krafton.com/learning/2718)
 - [팀 저장소](https://github.com/rurain7763/WEEK14TEAM3) · 로컬 폴더 `WEEK14TEAM3`
+
+### 필수 조건
+
+- 16비트 하이트맵에서 청크를 생성하고, 거리 기반 LOD·청크 컬링·경계 처리를 적용한다.
+- SplatMap으로 재질 레이어를 섞고, 타일링 UV와 지형 전체를 위한 UV를 구분한다.
+- 높이·노멀 질의와 PhysX 높이필드 충돌을 구현하고, 보행 경사를 제한한다.
+- Recast/Detour로 NavMesh를 만들고 캐릭터가 경로를 따라 이동하게 한다. 와이어프레임·LOD·NavMesh 디버그 표시를 제공한다.
 
 ## 개인 구현
 

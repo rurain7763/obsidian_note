@@ -3,8 +3,13 @@
 ## 과제
 
 - LMS 과제 기간 종료 · 2026-11-19 10:00
-- [LMS 과제 원문](https://jungle-lms.krafton.com/learning/1858)
 - [팀 저장소](https://github.com/rurain7763/WEEK12TEAM6) · 로컬 폴더 `WEEK12TEAM6`
+
+### 필수 조건
+
+- 파티클 에디터에서 스프라이트·메시 이미터와 생성·수명·위치·속도·색상·크기 모듈을 구성한다.
+- Particle System Component를 월드에 배치하고 반투명 렌더링, Show Flag, 통계를 지원한다.
+- 크래시 미니덤프와 디버그 심볼을 활용해 충돌을 진단한다. 커브 에디터는 선택 사항이다.
 
 ## 개인 구현
 

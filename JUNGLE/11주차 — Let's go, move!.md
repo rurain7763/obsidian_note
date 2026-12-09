@@ -3,8 +3,14 @@
 ## 과제
 
 - LMS 과제 기간 종료 · 2026-11-12 10:00
-- [LMS 과제 원문](https://jungle-lms.krafton.com/learning/1857)
 - [팀 저장소](https://github.com/rurain7763/WEEK11TEAM3) · 로컬 폴더 `WEEK11TEAM3`
+
+### 필수 조건
+
+- FBX 애니메이션 데이터를 읽고 시퀀스 뷰어에서 타임라인과 재생 제어를 제공한다.
+- BlendSpace1D에서 속도에 따라 Idle·Walk·Run을 블렌딩하고, 상태 머신으로 이동·공격·피격을 전환한다.
+- Any State에서 피격 동작으로 전환하고 클립 종료 후 이동 상태로 돌아온다.
+- Anim Notify를 구현하고 CPU 스키닝과 GPU 스키닝을 다룬다.
 
 ## 개인 구현
 

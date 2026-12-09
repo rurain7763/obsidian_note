@@ -3,8 +3,14 @@
 ## 과제
 
 - LMS 과제 기간 종료 · 2026-10-27 10:00
-- [LMS 과제 원문](https://jungle-lms.krafton.com/learning/1853)
 - [팀 저장소](https://github.com/HyeokJo/Week09_Team3) · 로컬 폴더 `Week09_Team3`
+
+### 필수 조건
+
+- LuaJIT를 엔진에 연결하고 BeginPlay·EndPlay·Tick·OnOverlap 등을 스크립트에서 처리한다.
+- 템플릿에서 액터 스크립트를 생성하며 편집과 핫 리로드를 지원한다.
+- Hit·Overlap 이벤트, 델리게이트, 코루틴을 사용하고 게임 규칙과 로직은 가능한 한 Lua로 작성한다.
+- 게임의 시작, 종료, 재시작, 점수를 구현한다.
 
 ## 개인 구현
 

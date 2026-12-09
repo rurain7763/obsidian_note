@@ -3,8 +3,13 @@
 ## 과제
 
 - LMS 과제 기간 종료 · 2026-11-05 10:00
-- [LMS 과제 원문](https://jungle-lms.krafton.com/learning/1855)
 - [팀 저장소](https://github.com/rurain7763/WEEK10TEAM2) · 로컬 폴더 `Week10_Team2`
+
+### 필수 조건
+
+- FBX SDK를 통합하고 FBX에서 스켈레탈 메시, 본, 정점별 가중치를 읽는다.
+- CPU 스키닝으로 레퍼런스 포즈를 렌더링한다. FBX에 Base Color나 노멀 텍스처가 있으면 머티리얼에 반영한다.
+- SkeletalMesh Show Flag로 스켈레탈 메시 표시를 켜고 끌 수 있게 한다.
 
 ## 개인 구현
 

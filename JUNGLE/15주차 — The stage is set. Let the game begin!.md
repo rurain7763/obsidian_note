@@ -3,8 +3,14 @@
 ## 과제
 
 - LMS 과제 기간 종료 · 2026-12-07 10:00
-- [LMS 과제 원문](https://jungle-lms.krafton.com/learning/1860)
 - [팀 저장소](https://github.com/tiresomenist/GTLWeek15Team3) · 로컬 폴더 `GTLWeek15Team3`
+
+### 필수 조건
+
+- 자체 엔진의 기존 컴포넌트를 활용하고 게임 규칙과 로직은 가능한 한 Lua로 작성한다.
+- 시작·종료·재시작·점수를 구현하고, 키보드·마우스와 게임패드를 지원한다.
+- 조작 안내 화면을 만들고 게임 내에 정글, 테크랩 기수, 팀원 크레딧을 표시한다.
+- 시연용 게임의 Editor·Standalone 빌드를 모두 제출한다.
 
 ## 개인 구현
 

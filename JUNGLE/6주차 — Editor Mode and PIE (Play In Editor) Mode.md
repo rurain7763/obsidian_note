@@ -3,8 +3,13 @@
 ## 과제
 
 - LMS 과제 기간 종료 · 2026-10-08 10:00
-- [LMS 과제 원문](https://jungle-lms.krafton.com/learning/1682)
 - [팀 저장소](https://github.com/rurain7763/WEEK6TEAM6) · 로컬 폴더 `WEEK6TEAM6`
+
+### 필수 조건
+
+- 에디터 월드를 복제해 별도 PIE 월드를 생성하고, 실행·종료 시 월드의 생명주기를 관리한다.
+- 공유 가능한 참조는 유지하고, 플레이 중 수정될 하위 오브젝트는 깊게 복제한다.
+- World, Level, Actor, ActorComponent를 역할에 따라 구성하고 플레이 상태에서 필요한 액터를 갱신한다.
 
 ## 개인 구현
 
