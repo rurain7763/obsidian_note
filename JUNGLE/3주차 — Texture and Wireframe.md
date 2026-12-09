@@ -1,0 +1,28 @@
+**주제** — 텍스처 아틀라스와 빌보드, 배치 라인, 그리드와 AABB 표시, 씬 관리를 구현한다.
+
+## 과제
+
+- LMS 과제 기간 종료 · 2026-09-17 10:00
+- [LMS 과제 원문](https://jungle-lms.krafton.com/learning/1455)
+- [팀 저장소](https://github.com/rurain7763/WEEK3TEAM7) · 로컬 폴더 `WEEK3TEAM7`
+
+## 개인 구현
+
+- FreeType 폰트 아틀라스와 월드 공간 빌보드 텍스트 렌더링을 추가했다.
+- 텍스처 에셋을 로드해 메시에서 사용할 수 있게 하고, 쿼드 렌더 패스를 분리했다.
+- ImGui 도킹 뷰포트와 화면 좌표 기반 기즈모를 구현하고 입력 좌표를 보정했다.
+
+## 핵심 코드
+
+메모리의 폰트 데이터에서 FreeType face를 만들고 기본 픽셀 크기를 설정한다. 원본 `WEEK3TEAM7/Assets.cpp`.
+
+```cpp
+FT_Library Library = FontManager.GetLibrary();
+FT_Face Face;
+FT_Error Err = FT_New_Memory_Face(Library, reinterpret_cast<const FT_Byte*>(FileContent.CStr()), FileContent.Len(), 0, &Face);
+if (Err)
+{
+    UE_LOG_ERROR("Failed to load font asset: %s", AssetName.ToString().CStr());
+    return nullptr;
+}
+```

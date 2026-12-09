@@ -1,0 +1,27 @@
+**주제** — 스프라이트·메시 파티클과 모듈형 이미터를 에디터에서 편집하고, 반투명 렌더링과 덤프 진단을 다룬다.
+
+## 과제
+
+- LMS 과제 기간 종료 · 2026-11-19 10:00
+- [LMS 과제 원문](https://jungle-lms.krafton.com/learning/1858)
+- [팀 저장소](https://github.com/rurain7763/WEEK12TEAM6) · 로컬 폴더 `WEEK12TEAM6`
+
+## 개인 구현
+
+- 파티클 시스템 에셋 직렬화와 에디터 연동을 추가했다.
+- 원통 위치, 원뿔 속도, 속도 기반 크기 등 파티클 모듈을 구현하고 반투명 통합 셰이더에 파티클 조명을 추가했다.
+- Windows 충돌 미니덤프 저장과 심볼 서버 연동을 구현했다.
+
+## 핵심 코드
+
+원뿔 축을 기준으로 방향을 샘플링하고 이미터 좌표계에서 시뮬레이션 공간으로 변환한다. 원본 `Source/Runtime/Particle/Modules/ParticleModuleVelocityCone.cpp`.
+
+```cpp
+FVector ForwardAxis, RightAxis, UpAxis;
+FVector::BuildOrthonormalBasis(Direction, ForwardAxis, RightAxis, UpAxis);
+float RndRotation = FRandomStream::FRandRange(0.f, 2.f * PI);
+float RndRadius = FRandomStream::FRandRange(InnerRadius, OuterRadius);
+FVector Result = ForwardAxis + (RightAxis * cos(RndRotation) + UpAxis * sin(RndRotation)) * RndRadius;
+Result = Result.Normalized();
+Ctx.Particle->Velocity = Ctx.Emitter->EmitterToSimulate.TransformVector(Result * Speed);
+```
