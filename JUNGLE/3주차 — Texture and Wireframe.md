@@ -50,8 +50,34 @@ TSharedPtr<FAsset> FFontAssetLoader::LoadAsset(const FName& AssetName, FAssetSou
 }
 ```
 
-## 프로젝트 스크린샷
+## 기능별 실행 스크린샷
 
-도킹 에디터와 오브젝트 목록. 실행 창이 좁아 뷰포트 일부만 보인다.
+### 메시 텍스처 적용
 
-![[JUNGLE/프로젝트 스크린샷/week03.jpg]]
+큐브를 선택하고 속성 창의 Texture 슬롯에 `TestTexture`를 지정했다. Lit 뷰에서 벽돌 패턴이 큐브 표면에 렌더링된다.
+
+![[JUNGLE/프로젝트 스크린샷/week03-texture.jpg]]
+
+### 빌보드 UUID 표시
+
+Show Flags의 UUID 옵션을 켜고 끈 동일 장면이다. 오른쪽 객체 목록의 UUID는 유지되고 뷰포트의 흰색 `UUID: 1` 레이블만 바뀐다.
+
+**켜기**
+
+![[JUNGLE/프로젝트 스크린샷/week03-uuid-on.jpg]]
+
+**끄기**
+
+![[JUNGLE/프로젝트 스크린샷/week03-uuid-off.jpg]]
+
+### 와이어프레임과 선택 기즈모
+
+View Mode를 Wireframe으로 전환했다. 선택된 큐브의 모서리와 이동 기즈모의 축 화살표가 보인다.
+
+![[JUNGLE/프로젝트 스크린샷/week03-wireframe-gizmo.jpg]]
+
+### 스포트라이트 범위
+
+SpotLight를 배치하고 객체 목록에서 선택했다. 뷰포트에 스포트라이트의 안쪽·바깥쪽 원뿔 범위가 흰색 선으로 표시된다.
+
+![[JUNGLE/프로젝트 스크린샷/week03-spotlight-range.jpg]]
