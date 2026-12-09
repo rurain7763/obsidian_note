@@ -50,8 +50,16 @@ if (light.type == 1)
 }
 ```
 
-## 프로젝트 스크린샷
+## 기능별 실행 스크린샷
 
-조명 과제용 에디터의 Show Flags, 배치 메뉴와 속성 패널.
+### 스포트라이트 배치 및 선택
 
-![[JUNGLE/프로젝트 스크린샷/week07.jpg]]
+생성한 SpotLightActor를 선택해 SpotLightComponent와 색상 설정을 확인했다.
+
+![[JUNGLE/프로젝트 스크린샷/week07-spotlight-settings.jpg]]
+
+### 강도와 거리 감쇠
+
+속성 패널에서 강도, 반경, 감쇠와 내부 콘 각도를 확인할 수 있다.
+
+![[JUNGLE/프로젝트 스크린샷/week07-spotlight-cone.jpg]]
