@@ -43,3 +43,23 @@ void UAnimInstance::DispatchNotifyStates(float DeltaSeconds) {
     }
 }
 ```
+
+## 기능별 실행 스크린샷
+
+### Soul Carver 타이틀
+
+Standalone Release 빌드의 타이틀 화면.
+
+![[JUNGLE/프로젝트 스크린샷/week15-title.jpg]]
+
+### 오프닝 컷신
+
+New Game 시작 후 마을과 자막이 표시되는 오프닝 장면.
+
+![[JUNGLE/프로젝트 스크린샷/week15-intro.jpg]]
+
+### 실제 플레이와 조작 안내
+
+납골당에서 플레이어 캐릭터, 체력·스태미나, 회복약, 무기, 진행 목표와 조작 안내가 표시된다.
+
+![[JUNGLE/프로젝트 스크린샷/week15-gameplay.jpg]]

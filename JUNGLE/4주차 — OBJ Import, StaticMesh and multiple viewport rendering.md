@@ -66,8 +66,10 @@ float4 mainPS(PS_INPUT input) : SV_TARGET
 }
 ```
 
-## 프로젝트 스크린샷
+## 기능별 실행 스크린샷
 
-정적 메시 에디터 빌드의 오브젝트 목록과 속성 패널. 실행 창이 좁아 뷰포트 일부만 보인다.
+### 선택 상태와 뷰포트 연동
 
-![[JUNGLE/프로젝트 스크린샷/week04.jpg]]
+분할 뷰포트의 Top과 Side 영역을 발췌했다. 두 뷰에 같은 큐브의 선택 외곽선과 기즈모가 표시된다. 오른쪽 속성 창에는 Static Mesh, Material, UV Offset이 보인다.
+
+![[JUNGLE/프로젝트 스크린샷/week04-linked-views.png]]

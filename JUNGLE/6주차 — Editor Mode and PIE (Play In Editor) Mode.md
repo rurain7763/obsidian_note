@@ -60,3 +60,17 @@ UWorld* UWorld::DuplicateWorldForPIE(UWorld* SourceWorld)
     return DuplicatedWorld;
 }
 ```
+
+## 기능별 실행 스크린샷
+
+### 편집 월드
+
+큐브 액터를 배치한 뒤 Start PIE 버튼이 표시된 편집 상태를 캡처했다.
+
+![[JUNGLE/프로젝트 스크린샷/week06-editor.jpg]]
+
+### PIE 실행 월드
+
+같은 씬을 PIE로 실행한 뒤 Stop PIE 버튼과 실행 중 뷰포트를 캡처했다.
+
+![[JUNGLE/프로젝트 스크린샷/week06-pie.jpg]]
