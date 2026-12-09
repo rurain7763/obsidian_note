@@ -20,8 +20,25 @@
 
 ## 핵심 코드
 
-수신점과 평균 차폐물 깊이의 차이가 클수록 필터 반경이 커진다. 원본 `Resources/Shader/LightEvaluation.hlsli`.
+차폐물이 없으면 완전히 밝은 값을 반환한다. 차폐물이 있으면 반그림자 반경을 아틀라스 UV 단위로 변환해 PCF를 호출한다. 원본 `Resources/Shader/LightEvaluation.hlsli`.
 
 ```hlsl
+float2 LocalToAtlasUV = Shadow.AtlasRect.zw / AtlasSize;
+float2 SearchRadiusUV = SearchRadiusLocalUV * LocalToAtlasUV;
+
+// Blocker를 탐색한다.
+float AverageBlockerDepth;
+if (!FindAverageBlockerDepth(Coordinates, SearchRadiusUV, DepthBias, Shadow, true, Atlas, PointSampler, AverageBlockerDepth))
+{
+    return 1.0f;
+}
+
+// 월드 반 그림자의 반지름을 구한다.
 float FilterRadiusWorld = Light.SourceSize * max(ReceiverDepth - AverageBlockerDepth, 0.0f) / max(AverageBlockerDepth, 0.0001f);
+
+// 반 그림자를 UV 좌표계로 변경한다.
+float FilterRadiusLocalUV = FilterRadiusWorld / (2.0f * ReceiverDepth);
+float2 FilterRadiusUV = FilterRadiusLocalUV * LocalToAtlasUV;
+
+return PCF(PoissonSampleCount, Coordinates, FilterRadiusUV, DepthBias, Atlas, Shadow.AtlasIndex, ShadowSampler);
 ```

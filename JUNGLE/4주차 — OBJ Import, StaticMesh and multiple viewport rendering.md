@@ -20,14 +20,47 @@
 
 ## 핵심 코드
 
-주변 픽셀의 스텐실을 읽어 선택 영역에 인접하면 외곽선 색을 반환한다. 원본 `Assets/Shaders/Outline.hlsl`.
+선택된 픽셀 자체는 버리고, 반경 안에서 선택 스텐실에 닿는 픽셀에만 외곽선 색을 출력한다. 원본 `Assets/Shaders/Outline.hlsl`.
 
 ```hlsl
-int2 neighbor_pixel = pixel + int2(x, y);
-int neighbor_value = ReadStencil(neighbor_pixel);
-
-if (neighbor_value == 1)
+float4 mainPS(PS_INPUT input) : SV_TARGET
 {
-    return outline_color; // Return the outline color if a neighbor is part of the stencil
+    int2 pixel = int2(input.position.xy);
+    float origin = ReadStencil(pixel);
+
+    if (origin != 0)
+    {
+        discard;
+    }
+
+    for (int y = -outline_radius; y <= outline_radius; ++y)
+    {
+        for (int x = -outline_radius; x <= outline_radius; ++x)
+        {
+            if (x == 0 && y == 0)
+            {
+                // Skip origin
+                continue;
+            }
+
+            if (x * x + y * y > outline_radius * outline_radius)
+            {
+                // Skip pixels outside the outline radius
+                continue;
+            }
+
+            int2 neighbor_pixel = pixel + int2(x, y);
+            int neighbor_value = ReadStencil(neighbor_pixel);
+
+            if (neighbor_value == 1)
+            {
+                return outline_color; // Return the outline color if a neighbor is part of the stencil
+            }
+        }
+    }
+
+    discard;
+
+    return float4(0, 0, 0, 0);
 }
 ```

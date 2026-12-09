@@ -20,15 +20,25 @@
 
 ## 핵심 코드
 
-애니메이션 구간 이벤트를 Begin·Tick·End로 나누어 디스패치한다. 원본 `Source/Engine/Private/Animation/UAnimInstance.cpp`.
+현재 프레임에서 계속 감지된 상태는 Tick으로, 감지되지 않은 상태는 End로 예약한다. 큐의 Begin·Tick·End를 메시 컴포넌트로 전달한다. 원본 `Source/Engine/Private/Animation/UAnimInstance.cpp`.
 
 ```cpp
-for (const FNotifyStateCall& Call : Calls) {
-    const FActiveNotifyState& State = Call.State;
-    switch (Call.Phase) {
-    case ENotifyStatePhase::Begin: State.Instance->NotifyBegin(*Mesh, State.Name, State.Duration); break;
-    case ENotifyStatePhase::Tick: State.Instance->NotifyTick(*Mesh, State.Name, DeltaSeconds); break;
-    case ENotifyStatePhase::End: State.Instance->NotifyEnd(*Mesh, State.Name); break;
+void UAnimInstance::DispatchNotifyStates(float DeltaSeconds) {
+    for (const FActiveNotifyState& State : mActiveNotifyStates) {
+        mNotifyStateCalls.push_back({State, State.Seen ? ENotifyStatePhase::Tick : ENotifyStatePhase::End});
+    }
+    std::erase_if(mActiveNotifyStates, [](const FActiveNotifyState& State) { return !State.Seen; });
+
+    const auto Calls = std::exchange(mNotifyStateCalls, {});
+    Engine::USkeletalMeshComponent* Mesh = mOwner;
+    if (Mesh == nullptr) return;
+    for (const FNotifyStateCall& Call : Calls) {
+        const FActiveNotifyState& State = Call.State;
+        switch (Call.Phase) {
+        case ENotifyStatePhase::Begin: State.Instance->NotifyBegin(*Mesh, State.Name, State.Duration); break;
+        case ENotifyStatePhase::Tick: State.Instance->NotifyTick(*Mesh, State.Name, DeltaSeconds); break;
+        case ENotifyStatePhase::End: State.Instance->NotifyEnd(*Mesh, State.Name); break;
+        }
     }
 }
 ```

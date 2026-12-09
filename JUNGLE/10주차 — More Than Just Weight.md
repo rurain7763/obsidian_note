@@ -19,9 +19,44 @@
 
 ## 핵심 코드
 
-서피스 정보를 먼저 렌더링한 뒤 데칼 패스를 실행한다. 원본 `Source/Runtime/Render/SceneRenderer.cpp`.
+정렬된 렌더링 큐로 프리패스와 데칼 패스를 먼저 실행한다. 프리패스는 깊이와 오브젝트 마스크를 기록하고 이후 불투명 패스가 데칼 결과를 사용한다. 원본 `Source/Runtime/Render/SceneRenderer.cpp`.
 
 ```cpp
+Renderer->RenderQueueSorting(RenderQueue, SceneView.ViewProjection, SceneView.Location);
+
 RenderSurfacePrepass(SceneView, Settings, Targets);
+
 RenderDecalPass(SceneView, World, Targets);
+
+// 1. 불투명·반투명 Pass (Linear 씬 컬러)
+RenderOpaquePass(SceneView, Settings, World, Targets, RenderQueue, Lighting.Directional);
+```
+
+**깊이·오브젝트 마스크 프리패스**
+
+```cpp
+void FSceneRenderer::RenderSurfacePrepass(const FSceneView& SceneView, const FSceneRenderSettings& Settings, const FSceneRenderTargets& Targets)
+{
+    FRenderingInfo PassInfo;
+    PassInfo.ViewportSetting.Width = Targets.Width;
+    PassInfo.ViewportSetting.Height = Targets.Height;
+
+    FRenderingDesc& ObjectMaskDesc = PassInfo.ColorRenderTargets.AddDefaulted_GetRef();
+    ObjectMaskDesc.Texture = Targets.ObjectMask.get();
+    ObjectMaskDesc.LoadOp = ERenderTargetLoadOp::Clear;
+
+    PassInfo.DepthStencil.Texture = Targets.Depth.get();
+    PassInfo.DepthStencil.LoadOp = ERenderTargetLoadOp::Clear;
+    PassInfo.DepthStencil.ClearValue.DepthClearValue = 1.0f;
+    PassInfo.DepthStencil.ClearValue.StencilClearValue = 0;
+
+    RenderCommand::BeginRenderPass(PassInfo);
+
+    if (Settings.bDrawPrimitives)
+    {
+        Renderer->RenderSurface();
+    }
+
+    RenderCommand::EndRenderPass();
+}
 ```

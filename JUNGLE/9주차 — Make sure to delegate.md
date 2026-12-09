@@ -20,12 +20,123 @@
 
 ## 핵심 코드
 
-대기 조건이 끝나지 않은 코루틴은 이번 틱에서 재개하지 않는다. 원본 `Source/Runtime/Lua/LuaCoroutineScheduler.cpp`.
+중단 예정인 작업과 대기 중인 작업을 건너뛴다. 재개한 작업이 값을 반환하며 yield하면 새 대기 조건을 설정한다. 원본 `Source/Runtime/Lua/LuaCoroutineScheduler.cpp`.
 
 ```cpp
-if (Task->Condition && !Task->Condition->IsComplete(DeltaTime))
+for (int32 i = 0; i < Tasks.Num(); i++)
 {
-    continue;
+    FCoroutineTask* Task = Tasks[i];
+
+    if (PendingStopped.Contains(Task->Handle))
+    {
+        continue;
+    }
+
+    if (Task->Condition && !Task->Condition->IsComplete(DeltaTime))
+    {
+        continue;
+    }
+
+    sol::protected_function_result Result = Task->Coroutine();
+    if (Task->Coroutine.status() == sol::call_status::yielded && Result.return_count() > 0)
+    {
+        // Yield가 호출이 되었고 리턴값이 있는 상황.
+        GenerateConditonFromResult(Result, Task->Condition);
+    }
+    else
+    {
+        StopCoroutine(Task->Handle);
+    }
 }
-sol::protected_function_result Result = Task->Coroutine();
+```
+
+## 개인 구현 · 레벨 시퀀스
+
+9주차 게임잼 마감(10월 27일) 직후인 10월 28~29일에 같은 `Week09_Team3` 저장소에서 추가한 작업이다.
+
+- **타임라인과 에셋** — 레벨 시퀀스 에셋을 씬 바인딩, 트랙, 섹션, 채널로 구성했다. 콘텐츠 브라우저에서 시퀀스 에셋을 열고 시퀀서에서 트랜스폼 키프레임, 카메라 컷 구간, 페이드 커브를 편집할 수 있게 했다.
+- **런타임 평가** — 재생 시간을 프레임 시간으로 변환하고, 액터 이름으로 바인딩을 찾은 다음 활성 섹션에서 평가한 트랜스폼을 적용했다.
+- **카메라 컷과 페이드** — 현재 구간의 카메라를 플레이어의 뷰 타깃으로 전환하고, 페이드 커브와 색상을 카메라 매니저로 넘겼다. 상태 복원 모드에서는 기존 트랜스폼과 뷰 타깃을 저장해 재생 종료 시 복원했다.
+
+### 레벨 시퀀스 재생 코드
+
+`Source/Runtime/Sequence/MovieSceneSequencePlayer.cpp`의 `SetPlaybackPosition()`은 한 시점의 트랜스폼, 페이드, 카메라 컷을 순서대로 평가한다.
+
+```cpp
+void UMovieSceneSequencePlayer::SetPlaybackPosition(float InTime)
+{
+    if (!MovieScene)
+    {
+        return;
+    }
+
+    FFrameTime CurrentFrameTime = FFrameTime::FromDecimal((InTime / MovieScene->GetDuration()) * MovieScene->GetFrameCount());
+
+    UWorld* World = GetPlaybackWorld();
+    APlayerController* PC = World->GetPlayerController();
+
+    for (const FMovieSceneBinding& Binding : MovieScene->GetBindings())
+    {
+        AActor* Actor = FindActor(Binding.GetObjectName());
+        if (!Actor)
+        {
+            continue;
+        }
+
+        for (const auto& Track : Binding.GetTracks())
+        {
+            UMovieSceneSection* Section = Track->FindSection(CurrentFrameTime.FrameNumber);
+            if (UMovieScene3DTransformSection* TransformSection = Cast<UMovieScene3DTransformSection>(Section))
+            {
+                FTransform Transform = Actor->GetActorTransform();
+
+                if (CompletionMode == EMovieSceneCompletionMode::RestoreState && !OriginalTransforms.Contains(Binding.GetObjectName()))
+                {
+                    OriginalTransforms[Binding.GetObjectName()] = Transform;
+                }
+
+                if (TransformSection->EvaluateTransform(CurrentFrameTime, Transform))
+                {
+                    Actor->SetActorTransform(Transform);
+                }
+            }
+        }
+    }
+
+    for (UMovieScenePropertyTrack* Track : MovieScene->GetTracks())
+    {
+        UMovieSceneSection* Section = Track->FindSection(CurrentFrameTime.FrameNumber);
+        if (UMovieSceneFadeSection* FadeSection = Cast<UMovieSceneFadeSection>(Section))
+        {
+            float FadeCurve;
+            if (PC && PC->PlayerCameraManager && FadeSection->EvaluateFadeCurve(CurrentFrameTime, FadeCurve))
+            {
+                PC->PlayerCameraManager->SetManualCameraFade(FadeCurve, FadeSection->GetFadeColor());
+            }
+        }
+    }
+
+    UMovieSceneCameraCutTrack* CameraCutTrack = MovieScene->GetCameraCutTrack();
+    if (CameraCutTrack)
+    {
+        UMovieSceneCameraCutSection* Section = Cast<UMovieSceneCameraCutSection>(CameraCutTrack->FindSection(CurrentFrameTime.FrameNumber));
+        if (Section)
+        {
+            ACameraActor* CameraActor = Cast<ACameraActor>(FindActor(Section->GetCameraName()));
+            if (CameraActor && PC)
+            {
+                AActor* PrevViewTarget = PC->GetViewTarget();
+                if (CompletionMode == EMovieSceneCompletionMode::RestoreState && !bStoreOriginalViewTarget && PrevViewTarget)
+                {
+                    OriginalViewTarget = PrevViewTarget->GetName();
+                    bStoreOriginalViewTarget = true;
+                }
+
+                PC->SetViewTarget(CameraActor);
+            }
+        }
+    }
+
+    ElapsedTime = FMath::Clamp(InTime, 0.f, MovieScene->GetDuration());
+}
 ```

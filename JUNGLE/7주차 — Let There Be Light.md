@@ -19,14 +19,32 @@
 
 ## 핵심 코드
 
-점광원의 영향 범위가 타일의 깊이 구간과 겹치지 않으면 제외한다. 원본 `Assets/Shaders/LightCulling.hlsl`.
+광원을 뷰 공간으로 변환한 뒤 타일의 최소·최대 깊이와 네 측면 평면에 대해 검사한다. 원본 `Assets/Shaders/LightCulling.hlsl`.
 
 ```hlsl
-float4 view_position = mul(float4(light.position, 1.0), view_matrix);
-float depth = view_position.z;
-
-if (depth - light.range > max_depth || depth + light.range < min_depth)
+if (light.type == 1)
 {
-    continue;
+    float4 view_position = mul(float4(light.position, 1.0), view_matrix);
+    float depth = view_position.z;
+
+    if (depth - light.range > max_depth || depth + light.range < min_depth)
+    {
+        continue;
+    }
+
+    bool skip = false;
+    for (int j = 0; j < 4; j++)
+    {
+        if (dot(planes[j].normal, view_position.xyz) < -light.range)
+        {
+            skip = true;
+            break;
+        }
+    }
+
+    if (skip)
+    {
+        continue;
+    }
 }
 ```

@@ -19,14 +19,26 @@
 
 ## 핵심 코드
 
-원뿔 축을 기준으로 방향을 샘플링하고 이미터 좌표계에서 시뮬레이션 공간으로 변환한다. 원본 `Source/Runtime/Particle/Modules/ParticleModuleVelocityCone.cpp`.
+원뿔의 각도 범위를 제한하고 직교 기저에서 방향을 샘플링한다. 방향을 정규화한 뒤 속력을 적용하고 시뮬레이션 공간으로 변환한다. 원본 `Source/Runtime/Particle/Modules/ParticleModuleVelocityCone.cpp`.
 
 ```cpp
-FVector ForwardAxis, RightAxis, UpAxis;
-FVector::BuildOrthonormalBasis(Direction, ForwardAxis, RightAxis, UpAxis);
-float RndRotation = FRandomStream::FRandRange(0.f, 2.f * PI);
-float RndRadius = FRandomStream::FRandRange(InnerRadius, OuterRadius);
-FVector Result = ForwardAxis + (RightAxis * cos(RndRotation) + UpAxis * sin(RndRotation)) * RndRadius;
-Result = Result.Normalized();
-Ctx.Particle->Velocity = Ctx.Emitter->EmitterToSimulate.TransformVector(Result * Speed);
+void UParticleModuleVelocityCone::Spawn(const FSpawnContext& Ctx)
+{
+    float SafeOuterRadius = FMath::Min(OuterAngle, 90.f);
+    float SafeInnerAngle = FMath::Clamp(InnerAngle, 0.f, SafeOuterRadius);
+
+    float InnerRadius = tan(FMath::DegreesToRadians(SafeInnerAngle));
+    float OuterRadius = tan(FMath::DegreesToRadians(SafeOuterRadius));
+
+    FVector ForwardAxis, RightAxis, UpAxis;
+    FVector::BuildOrthonormalBasis(Direction, ForwardAxis, RightAxis, UpAxis);
+
+    float RndRotation = FRandomStream::FRandRange(0.f, 2.f * PI);
+    float RndRadius = FRandomStream::FRandRange(InnerRadius, OuterRadius);
+
+    FVector Result = ForwardAxis + (RightAxis * cos(RndRotation) + UpAxis * sin(RndRotation)) * RndRadius;
+    Result = Result.Normalized();
+
+    Ctx.Particle->Velocity = Ctx.Emitter->EmitterToSimulate.TransformVector(Result * Speed);
+}
 ```

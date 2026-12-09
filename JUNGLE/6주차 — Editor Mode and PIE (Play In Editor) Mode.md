@@ -19,13 +19,43 @@
 
 ## 핵심 코드
 
-액터의 데이터를 메모리 아카이브에 쓰고 복제 객체에 역직렬화한다. 원본 `WEEK6TEAM6/World.cpp`.
+원본→복제 객체 맵을 아카이브에서 공유하고, 복제된 액터를 새 PIE 월드에 등록한다. 원본 `WEEK6TEAM6/World.cpp`.
 
 ```cpp
-FDuplicatedDataWriter DuplicatedDataWriter(ObjectMap);
-Actor->Serialize(DuplicatedDataWriter);
-DuplicatedDataWriter.Commit();
-FDuplicatedDataReader DuplicatedDataReader(ObjectMap, DuplicatedDataWriter.GetSerializedObjects(), DuplicatedDataWriter.GetData());
-Duplicated->Deserialize(DuplicatedDataReader);
-DuplicatedDataReader.Commit();
+UWorld* UWorld::DuplicateWorldForPIE(UWorld* SourceWorld)
+{
+    TMap<UObject*, UObject*> ObjectMap;
+    for (AActor* Actor : SourceWorld->GetActors())
+    {
+        if (ObjectMap.Contains(Actor))
+        {
+            continue;
+        }
+
+        UObject* Duplicated = FObjectFactory::ConstructUnInitializedObject(Actor->GetClass());
+        ObjectMap.Add(Actor, Duplicated);
+
+        FDuplicatedDataWriter DuplicatedDataWriter(ObjectMap);
+        Actor->Serialize(DuplicatedDataWriter);
+        DuplicatedDataWriter.Commit();
+
+        FDuplicatedDataReader DuplicatedDataReader(ObjectMap, DuplicatedDataWriter.GetSerializedObjects(), DuplicatedDataWriter.GetData());
+        Duplicated->Deserialize(DuplicatedDataReader);
+        DuplicatedDataReader.Commit();
+    }
+
+    UWorld* DuplicatedWorld = FObjectFactory::ConstructUnInitializedObject<UWorld>();
+    DuplicatedWorld->mWorldType = EWorldType::PIE;
+
+    for (const auto& [Original, Duplicated] : ObjectMap)
+    {
+        AActor* DuplicatedActor = Duplicated->Cast<AActor>();
+        if (DuplicatedActor)
+        {
+            DuplicatedWorld->AddActor(DuplicatedActor);
+        }
+    }
+
+    return DuplicatedWorld;
+}
 ```

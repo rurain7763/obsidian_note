@@ -20,9 +20,41 @@
 
 ## 핵심 코드
 
-연속 LOD의 소수부를 지오모핑 보간값으로 쓴다. 원본 `Source/Runtime/Landscape/LandscapeRender.cpp`.
+연속 LOD의 정수부로 인덱스 버퍼를 고르고 소수부를 보간값으로 쓴다. 이웃 청크의 LOD를 셰이더 상수에 전달한다. 원본 `Source/Runtime/Landscape/LandscapeRender.cpp`.
 
 ```cpp
+float ContinuousLOD = CalcLODFromView(View.CameraPosition);
+if (ContinuousLOD < 0.f)
+{
+    return;
+}
+
 int32 LOD = static_cast<int32>(ContinuousLOD);
 float MorphAlpha = ContinuousLOD - LOD;
+
+FVertexBuffer* TargetVertexBuffer = SharedBuffers->VertexBuffer.get();
+FIndexBuffer* TargetIndexBuffer = SharedBuffers->GetIndexBuffer(LOD);
+if (!TargetVertexBuffer || !TargetIndexBuffer)
+{
+    return;
+}
+
+float LeftNeighborLOD = GetNeighborLODFromOffset(View.CameraPosition, -1, 0);
+LeftNeighborLOD = LeftNeighborLOD >= 0 ? LeftNeighborLOD : LOD;
+
+float RightNeighborLOD = GetNeighborLODFromOffset(View.CameraPosition, 1, 0);
+RightNeighborLOD = RightNeighborLOD >= 0 ? RightNeighborLOD : LOD;
+
+float UpNeighborLOD = GetNeighborLODFromOffset(View.CameraPosition, 0, -1);
+UpNeighborLOD = UpNeighborLOD >= 0 ? UpNeighborLOD : LOD;
+
+float BotNeighborLOD = GetNeighborLODFromOffset(View.CameraPosition, 0, 1);
+BotNeighborLOD = BotNeighborLOD >= 0 ? BotNeighborLOD : LOD;
+
+VertexFactory.LandscapeConstants.LOD = LOD;
+VertexFactory.LandscapeConstants.MorphAlpha = MorphAlpha;
+VertexFactory.LandscapeConstants.LeftNeighborLOD = LeftNeighborLOD;
+VertexFactory.LandscapeConstants.RightNeighborLOD = RightNeighborLOD;
+VertexFactory.LandscapeConstants.UpNeighborLOD = UpNeighborLOD;
+VertexFactory.LandscapeConstants.BotNeighborLOD = BotNeighborLOD;
 ```

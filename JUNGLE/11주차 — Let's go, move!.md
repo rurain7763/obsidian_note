@@ -20,11 +20,41 @@
 
 ## 핵심 코드
 
-상태 전이 파라미터가 주어진 조건을 만족하는지 평가한다. 원본 `Source/Runtime/Animation/AnimNodes/AnimNode_StateMachine.cpp`.
+현재 상태로 되돌아가는 전이는 건너뛰고, 파라미터 조건과 최소 재생 시점을 통과한 첫 전이를 반환한다. 원본 `Source/Runtime/Animation/AnimNodes/AnimNode_StateMachine.cpp`.
 
 ```cpp
-if (!Transition.Condition.Evaluate(Param))
+FAnimStateTransition* FAnimNode_StateMachine::EvaluateTransitions(const TArray<FAnimStateTransition>& Transitions, const FAnimParameterTable& ParameterTable, bool& OutIsTriggerTransition) const
 {
-    continue;
+    float NormalizedTime = GetNormalizedTime();
+
+    for (int32 i = 0; i < Transitions.Num(); i++)
+    {
+        const FAnimStateTransition& Transition = Transitions[i];
+        if (Transition.NextState == CurrentStateIndex)
+        {
+            continue;
+        }
+
+        OutIsTriggerTransition = false;
+        if (ParameterTable.HasParameter(Transition.Condition.ParameterName))
+        {
+            const FAnimParameter& Param = ParameterTable.FindParameter(Transition.Condition.ParameterName);
+            if (!Transition.Condition.Evaluate(Param))
+            {
+                continue;
+            }
+
+            OutIsTriggerTransition = Param.Type == EAnimParameterType::Trigger;
+        }
+
+        if (Transition.bHasExitTime && NormalizedTime < Transition.ExitTime)
+        {
+            continue;
+        }
+
+        return const_cast<FAnimStateTransition*>(&Transitions[i]);
+    }
+
+    return nullptr;
 }
 ```

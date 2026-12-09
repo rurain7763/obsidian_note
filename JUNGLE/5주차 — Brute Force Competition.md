@@ -20,12 +20,39 @@
 
 ## 핵심 코드
 
-BVH 노드의 AABB가 시야 밖이면 순회를 건너뛴다. 원본 `WEEK5TEAM7/World.cpp`.
+시야 밖 노드는 하위 트리까지 건너뛴다. 완전히 포함된 노드나 리프는 렌더링 큐에 넘기고, 나머지는 자식 노드를 검사한다. 원본 `WEEK5TEAM7/World.cpp`.
 
 ```cpp
-int32 CollisionResult = outCollector.Frustum.Intersects(CurrentNode->BoundingBox);
-if (CollisionResult == -1)
+TArray<FBVHNode*> NodeStack;
+NodeStack.Add(mBVH.GetRootNode());
+while (NodeStack.Num() > 0)
 {
-    continue;
+    FBVHNode* CurrentNode = NodeStack.Last();
+    NodeStack.Pop();
+
+    if (CurrentNode == nullptr)
+    {
+        continue;
+    }
+
+    int32 CollisionResult = outCollector.Frustum.Intersects(CurrentNode->BoundingBox);
+    if (CollisionResult == -1)
+    {
+        continue;
+    }
+
+    if (CollisionResult == 1 || CurrentNode->IsLeaf())
+    {
+        for (int32 i = 0; i < CurrentNode->ItemRange.Count; ++i)
+        {
+            UPrimitiveComponent* Object = mBVH.GetPayload(CurrentNode->ItemRange.Offset + i);
+            Object->Render(outCollector);
+        }
+    }
+    else
+    {
+        NodeStack.Add(CurrentNode->Left);
+        NodeStack.Add(CurrentNode->Right);
+    }
 }
 ```

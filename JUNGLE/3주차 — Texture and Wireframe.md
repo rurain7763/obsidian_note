@@ -19,15 +19,32 @@
 
 ## 핵심 코드
 
-메모리의 폰트 데이터에서 FreeType face를 만들고 기본 픽셀 크기를 설정한다. 원본 `WEEK3TEAM7/Assets.cpp`.
+파일 데이터에서 폰트 face를 생성하고, 픽셀 크기 설정에 실패하면 face를 해제한다. 성공하면 폰트 데이터의 수명을 에셋과 함께 유지한다. 원본 `WEEK3TEAM7/Assets.cpp`.
 
 ```cpp
-FT_Library Library = FontManager.GetLibrary();
-FT_Face Face;
-FT_Error Err = FT_New_Memory_Face(Library, reinterpret_cast<const FT_Byte*>(FileContent.CStr()), FileContent.Len(), 0, &Face);
-if (Err)
+TSharedPtr<FAsset> FFontAssetLoader::LoadAsset(const FName& AssetName, FAssetSource& AssetSource)
 {
-    UE_LOG_ERROR("Failed to load font asset: %s", AssetName.ToString().CStr());
-    return nullptr;
+    FFileAssetSource& FileSource = static_cast<FFileAssetSource&>(AssetSource);
+    FString FileContent = FileSource.ReadFileToString();
+
+    FT_Library Library = FontManager.GetLibrary();
+
+    FT_Face Face;
+    FT_Error Err = FT_New_Memory_Face(Library, reinterpret_cast<const FT_Byte*>(FileContent.CStr()), FileContent.Len(), 0, &Face);
+    if (Err)
+    {
+        UE_LOG_ERROR("Failed to load font asset: %s", AssetName.ToString().CStr());
+        return nullptr;
+    }
+
+    const FT_UInt DefaultSize = 64; // 기본 폰트 크기 설정
+    if (FT_Set_Pixel_Sizes(Face, 0, DefaultSize))
+    {
+        UE_LOG_ERROR("Failed to set font size for asset: %s", AssetName.ToString().CStr());
+        FT_Done_Face(Face);
+        return nullptr;
+    }
+
+    return MakeShared<FFontAsset>(AssetName, Face, std::move(FileContent));
 }
 ```

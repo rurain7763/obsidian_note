@@ -20,13 +20,23 @@
 
 ## 핵심 코드
 
-최근접 레이 교차만 선택 대상으로 갱신한다. 원본 `WEEK2TEAM3/main.cpp`.
+교차 거리가 음수인 경우를 제외하고, 후보 중 가장 작은 거리와 오브젝트 인덱스를 유지한다. 원본 `WEEK2TEAM3/main.cpp`.
 
 ```cpp
-float t = SelectedObject->CheckIntersection(ray);
-if (t >= 0.0f && t < closestT)
+float closestT = FLT_MAX;
+for (int i = 0; i < GUObjectArray.size(); i++)
 {
-    closestT = t;
-    SelectedObjectIndex = SelectedObject->InternalIndex;
+    if (!GUObjectArray[i]->IsA<UPrimitiveComponent>())
+    {
+        continue;
+    }
+
+    UPrimitiveComponent* SelectedObject = static_cast<UPrimitiveComponent*>(GUObjectArray[i]);
+    float t = SelectedObject->CheckIntersection(ray);
+    if (t >= 0.0f && t < closestT)
+    {
+        closestT = t;
+        SelectedObjectIndex = SelectedObject->InternalIndex;
+    }
 }
 ```
