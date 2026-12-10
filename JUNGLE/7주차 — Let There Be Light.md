@@ -18,7 +18,7 @@
 - 깊이 프리패스와 컴퓨트 셰이더를 연결해 타일마다 영향을 주는 광원 목록을 만들었다.
 - **머티리얼과 디버그 뷰** — 콘텐츠 브라우저에서 머티리얼을 생성·편집할 수 있게 하고, 다중 렌더 타깃과 월드 노멀 미리보기 모드를 추가했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 광원을 뷰 공간으로 변환한 뒤 타일의 최소·최대 깊이와 네 측면 평면에 대해 검사한다. 원본 `Assets/Shaders/LightCulling.hlsl`.
 
@@ -48,6 +48,27 @@ if (light.type == 1)
         continue;
     }
 }
+```
+
+## 팀 구현
+
+### 정적 메시 탄젠트 생성
+
+삼각형의 위치와 UV 차이로 얻은 탄젠트·바이탄젠트를 세 정점에 누적한다. 개인 구현의 노멀 매핑에 필요한 메시 데이터다.
+
+코드 출처 · `WEEK7TEAM5/FStaticMeshBuilder.cpp` (팀 구현 당시 이력)
+
+```cpp
+const FVector FaceT = (E1 * Dv2 - E2 * Dv1) * InvR;
+const FVector FaceB = (E2 * Du1 - E1 * Du2) * InvR;
+
+TangentSums[Index0] += FaceT;
+TangentSums[Index1] += FaceT;
+TangentSums[Index2] += FaceT;
+
+BitangentSums[Index0] += FaceB;
+BitangentSums[Index1] += FaceB;
+BitangentSums[Index2] += FaceB;
 ```
 
 ## 기능별 실행 스크린샷

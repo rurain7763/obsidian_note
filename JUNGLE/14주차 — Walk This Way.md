@@ -19,7 +19,7 @@
 - 에디터 뷰포트에 지형 LOD 시각화와 렌더링 통계를 추가했다.
 - **차량·지형 테스트 씬** — 별도 Git 이력에서 차량으로 지형을 테스트하는 `LandscapeVehicleTest.scene`을 추가했다. 현재 체크아웃의 이력에는 이 변경이 포함되어 있지 않다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 연속 LOD의 정수부로 인덱스 버퍼를 고르고 소수부를 보간값으로 쓴다. 이웃 청크의 LOD를 셰이더 상수에 전달한다. 원본 `Source/Runtime/Landscape/LandscapeRender.cpp`.
 
@@ -58,6 +58,55 @@ VertexFactory.LandscapeConstants.LeftNeighborLOD = LeftNeighborLOD;
 VertexFactory.LandscapeConstants.RightNeighborLOD = RightNeighborLOD;
 VertexFactory.LandscapeConstants.UpNeighborLOD = UpNeighborLOD;
 VertexFactory.LandscapeConstants.BotNeighborLOD = BotNeighborLOD;
+```
+
+## 팀 구현
+
+### Recast/Detour 경로 탐색
+
+시작·도착 폴리곤 사이의 경로를 찾고 탐색에 실패하거나 결과가 비어 있으면 실패를 반환한다.
+
+코드 출처 · `Source/Runtime/NavigationSystem/NavMesh/PImplRecastNavMesh.cpp` (현재 로컬 체크아웃)
+
+```cpp
+const dtStatus PathStatus = SharedNavQuery->findPath(StartPoly, EndPoly, StartOnMesh, EndOnMesh, &Filter, Polys, &NumPolys, MaxPathPolys);
+if (dtStatusFailed(PathStatus) || NumPolys == 0)
+{
+	return ENavigationQueryResult::Fail;
+}
+```
+
+### 탑다운 클릭 이동
+
+기존 이동을 취소하고 폰의 현재 위치에서 새 목표까지 경로를 질의한다. 성공한 경로를 이동 컴포넌트에 전달한다.
+
+코드 출처 · `Source/Runtime/AIModule/AIBlueprintHelperLibrary.cpp` (현재 로컬 체크아웃)
+
+```cpp
+PathFollowing->AbortMove();
+
+FPathFindingQuery Query;
+Query.StartLocation = Pawn->GetActorLocation();
+Query.EndLocation = Goal;
+const FPathFindingResult Result = NavSys->FindPathSync(Query);
+if (Result.IsSuccessful())
+{
+	// 부분 경로(목표에 못 닿음)도 받는다. 갈 수 있는 가장 가까운 곳까지 간다.
+	PathFollowing->RequestMove(Result.Path);
+}
+```
+
+### 지형 레이어 가중치 리샘플링
+
+웨이트맵 해상도를 바꿀 때 인접한 네 텍셀의 채널별 가중치를 보간한다.
+
+코드 출처 · `Source/Runtime/Landscape/Landscape.cpp` (현재 로컬 체크아웃)
+
+```cpp
+const float TopWeight = FMath::Lerp(TL, TR, SourceX - Left);
+const float BottomWeight = FMath::Lerp(BL, BR, SourceX - Left);
+Result[(Y * Width + X) * WeightmapPixelSize + Channel] =
+    static_cast<uint8>(roundf(FMath::Lerp(TopWeight, BottomWeight, SourceY - Top)));
 ```
 
 ## 기능별 실행 스크린샷

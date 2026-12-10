@@ -18,7 +18,7 @@
 - 렌더 그래프 기반 후처리로 높이 안개, 깊이 미리보기, FXAA를 추가했다.
 - **컴포넌트 편집과 실행** — 컴포넌트 단위 편집, 쿼터니언 회전, BeginPlay·EndPlay 훅을 추가했다. 포인트 라이트, 이동·텍스트 컴포넌트를 추가하고 텍스트 설정의 씬 저장·복원을 지원했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 원본→복제 객체 맵을 아카이브에서 공유하고, 복제된 액터를 새 PIE 월드에 등록한다. 원본 `WEEK6TEAM6/World.cpp`.
 
@@ -58,6 +58,21 @@ UWorld* UWorld::DuplicateWorldForPIE(UWorld* SourceWorld)
     }
 
     return DuplicatedWorld;
+}
+```
+
+## 팀 구현
+
+### PIE 중 씬 저장·불러오기 UI 제한
+
+씬 관리 UI는 에디터 월드에서만 렌더링하므로 PIE 중에는 이 경로로 저장하거나 불러올 수 없다.
+
+코드 출처 · `WEEK6TEAM6/FControlWindow.cpp` (현재 로컬 체크아웃)
+
+```cpp
+if (GuiReference.WorldContext->GetWorldType() == EWorldType::Editor)
+{
+	RenderSceneControl(GuiReference);
 }
 ```
 

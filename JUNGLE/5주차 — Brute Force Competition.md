@@ -18,7 +18,7 @@
 - 렌더링 상태와 트랜스폼을 캐싱하고, 렌더 프록시와 메모리 풀로 렌더 정보 갱신을 개선했다.
 - 엔진 프로파일링과 부하 테스트 씬, 에디터 UI를 숨기는 렌더링 모드를 추가했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 시야 밖 노드는 하위 트리까지 건너뛴다. 완전히 포함된 노드나 리프는 렌더링 큐에 넘기고, 나머지는 자식 노드를 검사한다. 원본 `WEEK5TEAM7/World.cpp`.
 
@@ -55,6 +55,26 @@ while (NodeStack.Num() > 0)
         NodeStack.Add(CurrentNode->Right);
     }
 }
+```
+
+## 팀 구현
+
+### Hi-Z 오클루전 컬링
+
+화면에 투영한 바운딩 박스 크기로 밉을 고르고 네 모서리의 깊이를 읽어 가림 판단에 사용한다.
+
+코드 출처 · `Assets/Shaders/HiZCulling.hlsl` (팀 구현 당시 이력)
+
+```hlsl
+float lod = clamp(ceil(log2(max(maxDim, 1.0f))), 0.0f, (float)MaxMipLevel);
+
+// Sample the 4 corners of the bounding box at mip lod
+float d0 = HiZTexture.SampleLevel(PointClampSampler, float2(minU, minV), lod).r;
+float d1 = HiZTexture.SampleLevel(PointClampSampler, float2(maxU, minV), lod).r;
+float d2 = HiZTexture.SampleLevel(PointClampSampler, float2(minU, maxV), lod).r;
+float d3 = HiZTexture.SampleLevel(PointClampSampler, float2(maxU, maxV), lod).r;
+
+float maxDepth = max(max(d0, d1), max(d2, d3));
 ```
 
 ## 기능별 실행 스크린샷

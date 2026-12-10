@@ -19,7 +19,7 @@
 - 직교 카메라, 월드 그리드, 선택 외곽선과 기즈모 조작을 추가했다.
 - **엔진 생명주기** — 렌더러 창 크기 변경 처리를 연결하고 종료 시 관리 중인 UObject를 정리하도록 했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 교차 거리가 음수인 경우를 제외하고, 후보 중 가장 작은 거리와 오브젝트 인덱스를 유지한다. 원본 `WEEK2TEAM3/main.cpp`.
 
@@ -39,6 +39,35 @@ for (int i = 0; i < GUObjectArray.size(); i++)
         closestT = t;
         SelectedObjectIndex = SelectedObject->InternalIndex;
     }
+}
+```
+
+## 팀 구현
+
+### 피킹 전 AABB 검사
+
+개인 구현의 월드 레이 피킹에 더해, 큐브는 로컬 공간 경계 상자와 교차하지 않는 레이를 삼각형 검사 전에 제외한다.
+
+코드 출처 · `WEEK2TEAM3/UCubeComp.cpp` (팀 구현 당시 이력)
+
+```cpp
+if (!(FRay::CheckAABB(LocalRay, StaticMesh.get()->MinVertex, StaticMesh.get()->MaxVertex)))
+{
+	return false;
+}
+```
+
+### 에디터 씬 불러오기
+
+씬 이름이 입력되어 있으면 해당 씬을 불러오고 이전 오브젝트 선택을 해제한다.
+
+코드 출처 · `WEEK2TEAM3/main.cpp` (팀 구현 당시 이력)
+
+```cpp
+if (!SceneName.empty())
+{
+	USceneManager::LoadScene(resourceManager, SceneName);
+	SelectedObjectIndex = -1;
 }
 ```
 

@@ -18,7 +18,7 @@
 - 데칼과 빌보드를 결합한 FakeSpotLight 액터를 추가하고 머티리얼 공유 및 로드 호환성을 수정했다.
 - **FBX 연동** — 누락된 FBX 라이브러리를 포함했다. 마감 후인 11월 6일에는 FBX 임포터에 미터 단위 변환을 추가했다. 앞선 임포터와 모델 캐시 초기 구현은 [[9주차 — Make sure to delegate#마감 후 후속 구현 · FBX와 모델 캐시]]에 기록했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 정렬된 렌더링 큐로 프리패스와 데칼 패스를 먼저 실행한다. 프리패스는 깊이와 오브젝트 마스크를 기록하고 이후 불투명 패스가 데칼 결과를 사용한다. 원본 `Source/Runtime/Render/SceneRenderer.cpp`.
 
@@ -110,6 +110,30 @@ bool UBlendSpace1D::GetSamples(const FVector& Position, FBlendSampleData* OutSam
 
     return false;
 }
+```
+
+## 팀 구현
+
+### 스켈레탈 메시 표시 플래그
+
+뷰포트 수집 단계에서 스켈레탈 메시 표시 옵션이 꺼져 있으면 스키닝을 사용하는 프록시를 제외한다.
+
+코드 출처 · `Source/Editor/Rendering/ViewportRenderCollector.cpp` (팀 구현 당시 이력)
+
+```cpp
+if (!Scene.PrimitiveFlags[i]) continue;
+if (!bDrawSkeletalMeshes && Scene.Proxies[i]->IsUsingSkinning()) continue;
+UPrimitiveComponent* Primitive = Scene.Proxies[i]->GetComponent();
+```
+
+### 데칼 수신 재질의 블렌딩 모드
+
+팀원이 추가한 블렌딩 모드에 따라 기존 표면색과 데칼 색을 합성한다. 개인 구현의 데칼 렌더 경로에 이어진 변경이다.
+
+코드 출처 · `Resources/Shader/UberLit.hlsl` (현재 로컬 체크아웃)
+
+```hlsl
+SurfaceColor.rgb = BlendPremultipliedColor(SurfaceColor.rgb, DecalColor.rgb, DecalColor.a, DecalColorBlendMode);
 ```
 
 ## 기능별 실행 스크린샷

@@ -18,7 +18,7 @@
 - Windows 충돌 미니덤프 저장과 심볼 서버 연동을 구현했다.
 - **파티클 시연** — 박스·구형 위치 모듈을 추가하고, 입력·이동·이벤트 테스트 스크립트를 연결한 파티클 전시관 씬을 구성했다. 런타임 초기 구현은 [[11주차 — Let's go, move!#마감 후 후속 구현 · 파티클 런타임]]에 기록했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 원뿔의 각도 범위를 제한하고 직교 기저에서 방향을 샘플링한다. 방향을 정규화한 뒤 속력을 적용하고 시뮬레이션 공간으로 변환한다. 원본 `Source/Runtime/Particle/Modules/ParticleModuleVelocityCone.cpp`.
 
@@ -47,6 +47,29 @@ void UParticleModuleVelocityCone::Spawn(const FSpawnContext& Ctx)
 ## 마감 후 후속 구현 · PhysX와 래그돌
 
 11월 22일, 같은 저장소에 PhysX 물리 씬과 래그돌 시뮬레이션을 통합했다. 스켈레톤과 물리 에셋을 연결하고, 테스트 액터에서 본과 물리 바디의 위치·회전을 비교하고 조인트 상태를 점검할 수 있게 했다. 13주차의 물리 과제와 이어지는 작업이다.
+
+## 팀 구현
+
+### 메시 파티클 AABB 충돌
+
+메시 파티클의 월드 바운드로 박스 스윕을 수행하고 처음부터 겹친 접촉을 걸러낸다.
+
+코드 출처 · `Source/Runtime/Particle/Modules/ParticleModuleCollision.cpp` (현재 로컬 체크아웃)
+
+```cpp
+const FVector Center = (WorldBox.Min + WorldBox.Max) * 0.5f;
+const FVector Extent = (WorldBox.Max - WorldBox.Min) * 0.5f;
+CenterOffset = Center - WorldStart;
+
+bHit = World->GetPhysicsScene().SweepSingleByShape(*World, FCollisionShape::MakeBox(Extent), Center, WorldDelta,
+	FRotator(0.f, 0.f, 0.f), Component->GetOwner(), Hit);
+
+// 시작부터 겹친 경우는 반사하면 표면에 갇히므로 충돌로 보지 않는다
+if (bHit && (Hit.bStartPentrating || Hit.Time <= 0.f))
+{
+	bHit = false;
+}
+```
 
 ## 기능별 실행 스크린샷
 

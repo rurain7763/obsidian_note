@@ -19,7 +19,7 @@
 - Lua 입력, 레벨 전환, 액터 스폰과 컴포넌트 검색을 바인딩하고 체력 HUD를 연결했다.
 - **게임 UI와 전투 스크립트** — JSON에서 UI 위젯을 읽고 Lua에서 레이아웃을 제어하도록 연결했다. 적 체력 HUD를 갱신하고, 적 탄환을 생성하는 스폰 경로도 추가했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 중단 예정인 작업과 대기 중인 작업을 건너뛴다. 재개한 작업이 값을 반환하며 yield하면 새 대기 조건을 설정한다. 원본 `Source/Runtime/Lua/LuaCoroutineScheduler.cpp`.
 
@@ -162,6 +162,27 @@ void FModelBake::SerializeModelData(FStructuredArchive::FRecord& Record, FModelD
     SerializeArray<FModelMesh>(Record, "Meshs", ModelData.Meshs, SerializeModelMesh);
     SerializeArray<FModelVertexInfluences>(Record, "VertexInfluencesList", ModelData.VertexInfluencesList, SerializeModelVertexInfluences);
 }
+```
+
+## 팀 구현
+
+### 코인 자석 획득
+
+범위 내 코인의 시뮬레이션을 깨우고, 현재 속도와 플레이어 방향의 목표 속도 차이로 힘을 계산한다.
+
+코드 출처 · `Source/Runtime/GameFramework/Actor/PlayerActor.cpp` (팀 구현 당시 이력)
+
+```cpp
+const FVector Direction = ToPlayer / Distance;
+
+// 바닥에서 정지한 코인도 다시 움직이도록 깨운다.
+Movement->bSimulationEnabled = true;
+Movement->MaxSpeed = MagnetMaxSpeed;
+
+// 현재 속도를 원하는 속도로 부드럽게 유도한다.
+const FVector DesiredVelocity = Direction * MagnetMaxSpeed;
+const FVector Steering = (DesiredVelocity - Movement->Velocity) * MagnetAcceleration;
+Movement->AddForce(Steering);
 ```
 
 ## 기능별 실행 스크린샷

@@ -18,7 +18,7 @@
 - ImGui 도킹 뷰포트와 화면 좌표 기반 기즈모를 구현하고 입력 좌표를 보정했다.
 - **이름과 디버그 시각화** — `FName`의 숫자 접미사 분리와 비교를 구현하고, 스포트라이트 아이콘·범위 시각화 및 메시·라인 렌더링 경로를 개선했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 파일 데이터에서 폰트 face를 생성하고, 픽셀 크기 설정에 실패하면 face를 해제한다. 성공하면 폰트 데이터의 수명을 에셋과 함께 유지한다. 원본 `WEEK3TEAM7/Assets.cpp`.
 
@@ -47,6 +47,25 @@ TSharedPtr<FAsset> FFontAssetLoader::LoadAsset(const FName& AssetName, FAssetSou
     }
 
     return MakeShared<FFontAsset>(AssetName, Face, std::move(FileContent));
+}
+```
+
+## 팀 구현
+
+### 씬 로드 후 아틀라스 컴포넌트 복원
+
+로드한 액터의 아틀라스 애니메이션 컴포넌트에 런타임 카메라를 다시 연결한다.
+
+코드 출처 · `WEEK3TEAM7/SceneManager.cpp` (팀 구현 당시 이력)
+
+```cpp
+for (UActorComponent* Component :
+	Actor->GetComponents())
+{
+	if (UAtlasAnimationComponent* Atlas = Component->Cast<UAtlasAnimationComponent>())
+	{
+		Atlas->RestoreRuntimeCamera(Camera);
+	}
 }
 ```
 

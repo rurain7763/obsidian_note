@@ -19,7 +19,7 @@
 - 보스 인트로 스킵과 전용 메시·천 시뮬레이션, 전투 사운드, 리본 트레일을 추가했다.
 - **콘텐츠 임포트와 공격 튜닝** — 보스 테스트 레벨을 추가하며 FBX 임포트 경로를 개선했다. 루트 모션과 피해 적용 문제를 수정하고, 물새난격 이펙트와 공격 판정을 조정했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 현재 프레임에서 계속 감지된 상태는 Tick으로, 감지되지 않은 상태는 End로 예약한다. 큐의 Begin·Tick·End를 메시 컴포넌트로 전달한다. 원본 `Source/Engine/Private/Animation/UAnimInstance.cpp`.
 
@@ -41,6 +41,29 @@ void UAnimInstance::DispatchNotifyStates(float DeltaSeconds) {
         case ENotifyStatePhase::End: State.Instance->NotifyEnd(*Mesh, State.Name); break;
         }
     }
+}
+```
+
+## 팀 구현
+
+### 게임 시작 맵의 점진 로딩
+
+시간 예산에 맞춰 맵을 나눠 불러오며 타이틀을 다시 그린다. 로딩 중 닫기 요청이 들어오면 작업을 취소한다.
+
+코드 출처 · `Source/Game/FGameApplication.cpp` (현재 로컬 체크아웃)
+
+```cpp
+while (Job.IsActive()) {
+    if (!mPlatform.PumpMessages()) {
+        // 로딩 중 창을 닫으면 오류 없이 종료
+        Job.Cancel();
+        mQuitDuringStartup = true;
+
+        return false;
+    }
+
+    Job.Step(StartupLoadBudgetMilliseconds);
+    DrawStartupScreen();
 }
 ```
 

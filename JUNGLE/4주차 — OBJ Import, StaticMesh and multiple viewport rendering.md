@@ -19,7 +19,7 @@
 - 콘텐츠 브라우저에 텍스처 임포트를 추가하고 속성 창·아웃라이너·컨트롤 패널을 분리했다.
 - **렌더링 기반과 오브젝트 관리** — GPU 버퍼 관리를 추상화하고, 오브젝트 생성·파괴와 클래스별 순회가 팩토리를 거치도록 정리했다. 화면 공간 2D 쿼드와 공통 텍스트 빌더도 추가했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 선택된 픽셀 자체는 버리고, 반경 안에서 선택 스텐실에 닿는 픽셀에만 외곽선 색을 출력한다. 원본 `Assets/Shaders/Outline.hlsl`.
 
@@ -63,6 +63,30 @@ float4 mainPS(PS_INPUT input) : SV_TARGET
     discard;
 
     return float4(0, 0, 0, 0);
+}
+```
+
+## 팀 구현
+
+### 외부 에셋 변경 감지
+
+에디터가 포커스를 되찾을 때 현재 콘텐츠 폴더를 새로 읽어 외부에서 수정하거나 삭제한 에셋을 반영한다.
+
+코드 출처 · `WEEK4TEAM8/FContentBrowser.cpp` (팀 구현 당시 이력)
+
+```cpp
+static bool bWasWindowFocused = true;
+
+HWND ActiveHWND = ::GetActiveWindow();
+
+bool bIsFocusedNow = (ActiveHWND != nullptr);
+bool bFoucusGained = (!bWasWindowFocused && bIsFocusedNow);
+bWasWindowFocused = bIsFocusedNow;
+
+// 프로그램 외부에서 .uasset을 수정/삭제한 경우 파일 캐쉬 갱신
+if (bFoucusGained)
+{
+	EventHandler->RefreshContentBrowser(CurrentDirectory);
 }
 ```
 

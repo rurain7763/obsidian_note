@@ -18,7 +18,7 @@
 - 방향광 캐스케이드 섀도우 맵과 PCF 필터링을 구현하고, 분할과 광원별 품질 설정을 개선했다.
 - PCSS에서 차폐물 깊이와 광원 크기에 따라 필터 반경을 계산하고 Poisson 표본을 픽셀마다 회전시켰다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 차폐물이 없으면 완전히 밝은 값을 반환한다. 차폐물이 있으면 반그림자 반경을 아틀라스 UV 단위로 변환해 PCF를 호출한다. 원본 `Resources/Shader/LightEvaluation.hlsli`.
 
@@ -41,6 +41,27 @@ float FilterRadiusLocalUV = FilterRadiusWorld / (2.0f * ReceiverDepth);
 float2 FilterRadiusUV = FilterRadiusLocalUV * LocalToAtlasUV;
 
 return PCF(PoissonSampleCount, Coordinates, FilterRadiusUV, DepthBias, Atlas, Shadow.AtlasIndex, ShadowSampler);
+```
+
+## 팀 구현
+
+### 쿼드트리 섀도우 아틀라스 배치
+
+요청 크기와 노드 크기가 일치하면 노드를 점유하고 아틀라스에 사용할 사각형 좌표를 반환한다.
+
+코드 출처 · `Source/Runtime/Math/QuadTree.cpp` (현재 로컬 체크아웃)
+
+```cpp
+if (SquareSize == Nodes[NodeIndex].Size)
+{
+	Nodes[NodeIndex].bOccupied = true;
+	OutRect.X = static_cast<float>(Nodes[NodeIndex].X);
+	OutRect.Y = static_cast<float>(Nodes[NodeIndex].Y);
+	OutRect.Width = static_cast<float>(SquareSize);
+	OutRect.Height = static_cast<float>(SquareSize);
+
+	return true;
+}
 ```
 
 ## 기능별 실행 스크린샷

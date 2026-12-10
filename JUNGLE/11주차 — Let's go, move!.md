@@ -20,7 +20,7 @@
 - **에디터와 경로 처리** — 에디터에서 애니메이션 그래프를 수정할 때 반영되지 않는 문제를 고쳤다. 11월 13일에는 한글 파일 경로 처리와 씬 머티리얼 참조를 수정했다.
 - **애니메이션 그래프 기반** — 11월 10일 이전 저장소에서 구현한 그래프와 BlendSpace1D 기반은 [[10주차 — More Than Just Weight#마감 후 후속 구현 · 애니메이션 그래프와 BlendSpace1D]]에 기록했다.
 
-## 핵심 코드
+## 개인 구현 핵심 코드
 
 현재 상태로 되돌아가는 전이는 건너뛰고, 파라미터 조건과 최소 재생 시점을 통과한 첫 전이를 반환한다. 원본 `Source/Runtime/Animation/AnimNodes/AnimNode_StateMachine.cpp`.
 
@@ -64,6 +64,64 @@ FAnimStateTransition* FAnimNode_StateMachine::EvaluateTransitions(const TArray<F
 ## 마감 후 후속 구현 · 파티클 런타임
 
 11월 14일, 같은 저장소에 모듈 기반 파티클 런타임과 스프라이트 렌더링을 추가했다. 파티클 회전과 회전 속도 모듈도 연결했다. 12주차 저장소에서는 이 기반 위에서 에셋 직렬화와 추가 모듈을 작업했다.
+
+## 팀 구현
+
+### CPU 스키닝 렌더 경로
+
+CPU 스키닝 버퍼가 준비된 경우 본 행렬 업로드를 건너뛴다. 개인 기여의 그림자 패스 GPU 스키닝과 연결되는 렌더 경로다.
+
+코드 출처 · `Source/Runtime/Engine/PrimitiveSceneProxy.cpp` (현재 로컬 체크아웃)
+
+```cpp
+const bool bCPUSkin = ActualComponent->IsCPUSkinningEnabled()
+    && ActualComponent->GetCPUSkinVertexBuffer();
+
+// CPU 스킨이면 본 행렬 업로드를 건너뛴다
+if (!bCPUSkin && !UpdateBoneMatrixBuffer())
+{
+    RenderState.reset();
+    return;
+}
+```
+
+### 애니메이션 역재생 중 NotifyState 판정
+
+역재생에서는 이전 프레임과 현재 프레임이 NotifyState 구간과 겹치는지 검사해 수집 대상을 정한다.
+
+코드 출처 · `Source/Runtime/Animation/AnimSequenceBase.cpp` (현재 로컬 체크아웃)
+
+```cpp
+const bool bOverlapsState =	PreviousPosition > StartTime && CurrentPosition <= EndTime;
+
+if (!bOverlapsState)
+{
+	continue;
+}
+```
+
+### 루트 모션 역재생
+
+재생 위치가 클립 시작을 지나면 우선 0초까지 이동 변환을 누적한다. 반복이 꺼져 있거나 시작을 넘지 않았으면 누적 변환을 반환한다.
+
+코드 출처 · `Source/Runtime/Animation/AnimSequence.cpp` (현재 로컬 체크아웃)
+
+```cpp
+const float NextTime = StartTime + DeltaTime;
+const bool bCrossedStart = NextTime < 0.f;
+const float EndTime = bCrossedStart ? 0.f : NextTime;
+
+if (EndTime < StartTime)
+{
+	const FTransform DeltaTransform = ExtractRootMotionFromRange(ExtractionContext, StartTime, EndTime);
+	Combined = DeltaTransform * Combined;
+}
+
+if (!bCrossedStart || !ExtractionContext.bLooping)
+{
+	return Combined;
+}
+```
 
 ## 기능별 실행 스크린샷
 
