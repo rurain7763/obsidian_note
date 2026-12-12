@@ -12,7 +12,7 @@ UE5 C++ 프로젝트에서 **선택 액터 확인 창(Selection Inspector)**을 
 ## 준비
 
 - UE5 C++ 프로젝트와 해당 UE 버전에서 사용할 수 있는 C++ 빌드 환경을 준비한다. 기존 프로젝트가 없다면 C++ Third Person 템플릿으로 시작한다.
-- 플러그인을 추가하기 전에 프로젝트의 Editor 타깃이 빌드되고 에디터가 열리는지 확인한다.
+- 기존 C++ 프로젝트를 처음 빌드하는 경우 에디터를 닫고 Visual Studio에서 프로젝트의 솔루션을 연다. 빌드 구성을 `Development Editor`, 플랫폼을 `Win64`로 설정하고 빌드한다. 성공하면 `.uproject`를 열어 에디터가 실행되는지 확인한다. 이미 같은 구성으로 빌드하고 에디터를 열었다면 플러그인 생성부터 시작한다.
 - 실습은 4회차로 나눈다. 각 회차의 완료 조건을 확인한 뒤 다음 단계로 넘어간다.
 
 ## 전체 순서
@@ -47,9 +47,68 @@ UE5 C++ 프로젝트에서 **선택 액터 확인 창(Selection Inspector)**을 
 
 여기서 멈추고, 메뉴를 눌렀을 때 어느 코드가 실행되어 화면에 탭이 나타나는지 생성된 소스에서 따라가 본다.
 
+### 코드 실습 · 모듈 로드 확인
+
+`Plugins/SelectionInspector/Source/SelectionInspector/Private/SelectionInspector.cpp`를 연다. 파일 상단에 `#include "Logging/LogMacros.h"`를 추가한다. 기존 `StartupModule()`의 여는 중괄호 바로 아래에 다음 줄을 넣는다.
+
+```cpp
+UE_LOG(LogTemp, Display, TEXT("SelectionInspector: module started"));
+```
+
+`StartupModule()`은 플러그인 모듈이 로드될 때 실행된다. 에디터를 닫고 Visual Studio에서 `Development Editor` / `Win64`로 빌드한 뒤 `.uproject`를 다시 연다. **Output Log**에서 `SelectionInspector: module started`를 검색한다.
+
+- [ ] 에디터 시작 후 로그가 보인다.
+
 ## 2회차 · 버튼 하나 만들기
 
 **Slate**는 언리얼의 C++ UI 프레임워크다. 기존 탭의 내용 영역에 `SVerticalBox`를 두고 `SButton`과 `STextBlock`을 세로로 배치한다. 처음에는 버튼을 누르면 텍스트가 “새로고침 완료”로 바뀌게 한다. 클릭 콜백은 `FReply::Handled()`를 반환해 입력을 처리했음을 Slate에 알린다.
+
+### 코드를 넣을 위치
+
+같은 `SelectionInspector.cpp`의 include 목록에 아래 파일을 추가한다. 이미 있는 줄은 한 번만 둔다.
+
+```cpp
+#include "Input/Reply.h"
+#include "Widgets/Docking/SDockTab.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/STextBlock.h"
+```
+
+`OnSpawnPluginTab()`의 **함수 본문만** 아래 코드로 교체한다. 메뉴와 탭 등록은 템플릿 코드가 계속 담당한다.
+
+```cpp
+{
+    const TSharedRef<STextBlock> ResultText = SNew(STextBlock)
+        .Text(FText::FromString(TEXT("Press Refresh")));
+
+    return SNew(SDockTab)
+        .TabRole(ETabRole::NomadTab)
+        [
+            SNew(SVerticalBox)
+            + SVerticalBox::Slot()
+            .AutoHeight()
+            .Padding(8.0f)
+            [
+                SNew(SButton)
+                .Text(FText::FromString(TEXT("Refresh")))
+                .OnClicked_Lambda([ResultText]()
+                {
+                    ResultText->SetText(FText::FromString(TEXT("Refreshed")));
+                    return FReply::Handled();
+                })
+            ]
+            + SVerticalBox::Slot()
+            .AutoHeight()
+            .Padding(8.0f)
+            [
+                ResultText
+            ]
+        ];
+}
+```
+
+`SNew`는 Slate 위젯을 만든다. 각 `Slot()`은 세로 레이아웃의 한 칸이다. 버튼을 누르면 람다(함수에 이름을 붙이지 않고 그 자리에서 정의한 코드)가 실행된다. `[ResultText]`는 해당 탭의 텍스트 위젯 참조를 콜백에 보관한다. 다시 빌드해서 탭을 열고 **Refresh**를 눌러 본다.
 
 - [ ] 버튼을 누르기 전과 후의 문구가 다르다.
 - [ ] 탭을 닫고 다시 열어도 버튼이 작동한다.
@@ -59,6 +118,50 @@ UE5 C++ 프로젝트에서 **선택 액터 확인 창(Selection Inspector)**을 
 `UEditorActorSubsystem`은 에디터에서 액터 관련 기능을 제공하는 객체다. 버튼의 클릭 콜백에서 에디터 서브시스템을 가져와 `GetSelectedLevelActors()`를 호출한다. 직접 사용하는 헤더의 모듈인 `UnrealEd`가 `.Build.cs` 의존성에 이미 있는지 확인하고, 없으면 이 구현에 필요한 비공개 의존성으로 추가한다.
 
 반환 배열의 개수와 `GetActorLabel()`로 읽은 에디터 표시 이름을 출력한다. 화면에는 문자열만 보관하고, 버튼을 누를 때마다 선택 목록을 다시 읽는다. 선택이 비어 있으면 “선택된 액터 없음”을 표시한다.
+
+### 코드를 넣을 위치
+
+같은 CPP 파일의 include 목록에 아래 줄을 추가한다. `SelectionInspector.Build.cs`에 `UnrealEd`가 없다면 생성자에 `PrivateDependencyModuleNames.Add("UnrealEd");`를 추가한다.
+
+```cpp
+#include "Editor.h"
+#include "GameFramework/Actor.h"
+#include "Subsystems/EditorActorSubsystem.h"
+```
+
+2회차에서 입력한 `.OnClicked_Lambda(...)` 호출을 다음 코드로 교체한다.
+
+```cpp
+.OnClicked_Lambda([ResultText]()
+{
+    UEditorActorSubsystem* ActorSubsystem =
+        GEditor ? GEditor->GetEditorSubsystem<UEditorActorSubsystem>() : nullptr;
+    if (!ActorSubsystem)
+    {
+        ResultText->SetText(FText::FromString(TEXT("Editor subsystem unavailable")));
+        return FReply::Handled();
+    }
+
+    const TArray<AActor*> SelectedActors = ActorSubsystem->GetSelectedLevelActors();
+    if (SelectedActors.IsEmpty())
+    {
+        ResultText->SetText(FText::FromString(TEXT("No actors selected")));
+        return FReply::Handled();
+    }
+
+    FString Summary = FString::Printf(TEXT("Selected actors: %d"), SelectedActors.Num());
+    for (const AActor* Actor : SelectedActors)
+    {
+        Summary += TEXT("\n");
+        Summary += Actor->GetActorLabel();
+    }
+
+    ResultText->SetText(FText::FromString(Summary));
+    return FReply::Handled();
+})
+```
+
+`GEditor`는 현재 에디터에 접근하는 포인터다. 서브시스템은 클릭할 때마다 현재 선택을 읽는다. **Outliner**에서 액터를 선택한 다음 탭의 **Refresh**를 눌러 결과를 확인한다.
 
 - [ ] 레벨의 선택을 모두 풀고 새로고침하면 빈 상태가 표시된다.
 - [ ] Outliner에서 액터 하나를 선택하면 개수 1과 해당 이름이 표시된다.
