@@ -57,7 +57,7 @@ UE_LOG(LogTemp, Display, TEXT("SelectionInspector: module started"));
 
 `StartupModule()`은 플러그인 모듈이 로드될 때 실행된다. 에디터를 닫고 Visual Studio에서 `Development Editor` / `Win64`로 빌드한 뒤 `.uproject`를 다시 연다. **Output Log**에서 `SelectionInspector: module started`를 검색한다.
 
-- [ ] 에디터 시작 후 로그가 보인다.
+- [x] 에디터 시작 후 로그가 보인다.
 
 ## 2회차 · 버튼 하나 만들기
 
