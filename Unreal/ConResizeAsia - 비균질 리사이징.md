@@ -1,6 +1,4 @@
 ---
-cssclasses:
-  - conresize-left-align
 tags:
   - 논문
   - 컴퓨터그래픽스
