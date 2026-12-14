@@ -173,3 +173,121 @@ $$
 삽입 그림 출처는 원문 PDF의 그림 1, 4–8, 14다. PDF에서 그림 영역을 잘라 사용했다.
 
 한국어 학습 노트에 ASD-STE100의 짧은 문장, 일관된 용어, 단계당 한 동작 원칙을 적용했다. [ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf)
+
+## 7. 프로그래머용 의사코드
+
+입력은 삼각형 메시, 리사이징 축, 격자 해상도, 목표 배율이다. 목표 배율 (1.5, 1, 1)은 X 방향의 폭만 1.5배로 만든다는 뜻이다. 계산은 리사이징 좌표계에서 수행한다.
+
+### 준비와 메시 변형
+
+~~~text
+function prepare(mesh, axes, gridResolution):
+    meshInAxes = expressMeshInAxes(mesh, axes)
+    grid = buildGridAround(meshInAxes.bounds, gridResolution)
+    hits = findTrianglesIntersectingEachCell(meshInAxes, grid)
+    bindings = bindVerticesToCells(meshInAxes, grid)  # 셀 번호, 상대 좌표 (u, v, w)
+    protection = measureProtection(meshInAxes, hits)
+    return { axes, grid, bindings, protection }
+
+function resize(prepared, targetScale, userOverrides):
+    protection = copyWithOverrides(prepared.protection, userOverrides)
+    cellScales = solveCellScales(prepared.grid, protection, targetScale)
+    corners = solveGridCorners(prepared.grid, protection, cellScales, targetScale)
+
+    for vertex in prepared.bindings:
+        binding = prepared.bindings[vertex]
+        p = trilinearInterpolate(corners[binding.cell], binding.uvw)
+        output[vertex] = convertBackToMeshSpace(p, prepared.axes)
+
+    return output
+~~~
+
+정점의 소속 셀과 상대 좌표는 원본 메시에서 구한다. 목표 배율만 달라지면 준비 결과를 재사용한다. 보간은 변형된 셀의 여덟 꼭짓점을 사용한다.
+
+### 취약도 계산
+
+~~~text
+function measureProtection(mesh, hits):
+    neighbors = findFacesSharingEdges(mesh)
+    protection = zeros(cellCount, 3)
+
+    for axis in [X, Y, Z]:
+        for face in mesh.faces:
+            raw[face] = abs(dot(face.unitNormal, axis))
+
+        for face in mesh.faces:
+            smooth[face] = weightedAverageOfFaceAndNeighbors(
+                raw, face, neighbors, normalSimilarity, sharedEdgeLength)
+
+        curvature = estimateFaceCurvatureAlongAxis(
+            mesh, axis, splitAtSharpCreases = true)
+
+        for cell in hits:
+            for face in hits[cell]:
+                s = clampAndNormalize(smooth[face], maximum = 0.1)
+                k = clampAndNormalize(curvature[face], maximum = 1 / (3 * mesh.boundsDiagonal))
+                score = s * (0.0001 + k)
+                protection[cell, axis] = max(protection[cell, axis], score)
+
+    return protection
+~~~
+
+이웃 평균은 처음 구한 투영값 배열을 읽고 결과는 별도 배열에 저장한다. 원문은 법선 유사도와 공유 변 길이를 가중치의 근거로 제시한다. 두 요소를 결합하는 식은 구현에서 결정한다.
+
+### 1단계 · 셀별 목표 스케일
+
+~~~text
+function solveCellScales(grid, protection, targetScale):
+    create unknown scale[cell, axis]
+
+    for cell in grid:
+        for axis in [X, Y, Z]:
+            p = protection[cell, axis]
+            reference[cell, axis] = p + (1 - p) * targetScale[axis]
+
+        for (u, v) in [(X, Y), (Y, Z), (X, Z)]:
+            weight = max(min(protection[cell, u], protection[cell, v]), 0.0001)
+            difference = scale[cell, u] / reference[cell, u]
+                       - scale[cell, v] / reference[cell, v]
+            addSquaredError(weight, difference)
+
+    for (c, d, sharedFace) in grid.neighborPairs:
+        for axis parallel to sharedFace:
+            weight = (4 / 3) * surfaceWeight(c) * surfaceWeight(d)
+            addSquaredError(weight, scale[c, axis] - scale[d, axis])
+
+    for axis in [X, Y, Z]:
+        for row parallel to axis:
+            require sum(originalCellLength(c, axis) * scale[c, axis] for c in row)
+                == originalRowLength(row) * targetScale[axis]
+
+    return solveConstrainedLeastSquares()
+~~~
+
+여기서 셀 스케일은 배율이다. 셀 열의 길이는 원래 셀 길이에 배율을 곱한 뒤 합한다. 표면과 교차하는 셀의 가중치는 1이고, 표면과 교차하지 않는 셀의 가중치는 0.1이다. 제곱 비용은 가능한 한 줄이고, 전체 길이 제약은 반드시 충족한다.
+
+### 2단계 · 공유 격자 꼭짓점 위치
+
+~~~text
+function solveGridCorners(grid, protection, scale, targetScale):
+    for axis in [X, Y, Z]:
+        create unknown coordinate[gridVertex]
+        fixOuterPlanesToTargetSize(axis, targetScale[axis])
+
+        for cell in grid:
+            for edge (a, b) parallel to axis, ordered from low to high:
+                desiredLength = originalLength(edge) * scale[cell, axis]
+                addSquaredError(protection[cell, axis],
+                                coordinate[b] - coordinate[a] - desiredLength)
+
+            for edge (a, b) perpendicular to axis:
+                addSquaredError(surfaceWeight(cell), coordinate[b] - coordinate[a])
+
+        result[axis] = solveLeastSquares()
+
+    return combineXYZ(result)
+~~~
+
+1단계의 출력은 셀마다 세 개의 목표 배율이다. 2단계의 출력은 격자 꼭짓점마다 하나의 공유 위치이다. 같은 모서리를 여러 셀이 공유하므로, 각 셀이 제안한 길이를 비용에 반영하고 실제 모서리 위치는 한 번만 결정한다.
+
+**Unreal 모듈 배치.** SmartMeshResizerCore는 격자, 취약도, 최적화, 정점 보간을 담당한다. SmartMeshResizerEditor는 Static Mesh 선택, 목표 치수와 보호 영역 입력, 미리보기, 새 에셋 저장을 담당한다.
