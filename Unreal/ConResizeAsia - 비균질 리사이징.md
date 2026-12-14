@@ -11,7 +11,7 @@ tags:
 **저자** · Vladislav Kraevoy, Alla Sheffer, Ariel Shamir, Daniel Cohen-Or  
 **읽는 순서** · 그림 1 → 그림 6 → §5.1–5.2 → 그림 14
 
-[원문 PDF](<file:///C:/Users/JUNGLE/Desktop/Document/ConResizeAsia_final.pdf>) · [2D 비교 실습](./ConResizeAsia-demo.html)
+[원문 PDF](<file:///C:/Users/JUNGLE/Desktop/Document/ConResizeAsia_final.pdf>) · [2D 비교 실습](ConResizeAsia-demo.html)
 
 > [!summary] 한 문장 요약
 > 목표 치수는 모델 전체에서 맞춘다. 모양이 쉽게 망가지는 부위에는 축별 배율 차이를 줄인다. 나머지 부위에 더 많은 변형을 배분한다.
@@ -91,7 +91,7 @@ $$
 
 ## 6. 2D 실습
 
-[비교 실습 열기](./ConResizeAsia-demo.html). 로컬 HTML 파일을 브라우저에서 열면 오프라인으로 동작한다.
+[비교 실습 열기](ConResizeAsia-demo.html). 로컬 HTML 파일을 브라우저에서 열면 오프라인으로 동작한다.
 
 1. 목표 폭을 1.50배로 설정한다.
 2. 두 그림의 눈금판을 비교한다.
