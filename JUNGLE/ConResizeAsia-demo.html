@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>눈금판을 보호하면서 폭 늘리기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#15322c;font:16px/1.65 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:clamp(16px,4vw,46px)}h1{font-size:clamp(26px,4vw,42px);line-height:1.2;margin:0}h2{font-size:18px;margin:0}.controls,.card{background:white;border:1px solid #cddbd6;border-radius:12px;padding:16px}.controls,.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}label{display:flex;justify-content:space-between;gap:8px;font-weight:700}input{width:100%;accent-color:#126751;cursor:pointer}output{font-variant-numeric:tabular-nums}canvas{display:block;width:100%;height:auto}.card p{margin:.4rem 0 0}.hint{font-size:14px;color:#3d554d}a{color:#075a47}a:focus-visible,input:focus-visible{outline:3px solid #176c53;outline-offset:4px}@media(max-width:580px){.controls,.compare{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>눈금판을 보호하면서 폭 늘리기</h1>
+<p>두 시계의 목표 폭과 높이는 같다. 가운데 보호를 바꾸면 오른쪽 시계의 눈금판과 양옆이 함께 변한다.</p>
+<div class="controls">
+<div><label for="width">목표 폭 <output id="widthValue" for="width"></output></label><input id="width" type="range" min="0.65" max="2" step="0.01" value="1.50"></div>
+<div><label for="protect">가운데 보호 <output id="protectValue" for="protect"></output></label><input id="protect" type="range" min="0" max="100" value="100"></div>
+</div>
+<div class="compare">
+<section class="card"><h2>전역 비균일 스케일</h2><canvas id="global" width="720" height="410" role="img" aria-label="모든 구간에 같은 가로 배율을 적용한 시계"></canvas><p id="globalStats"></p></section>
+<section class="card"><h2>비균질 리사이징</h2><canvas id="local" width="720" height="410" role="img" aria-label="가운데를 보호한 시계"></canvas><p id="localStats"></p></section>
+</div>
+<p class="hint">점선은 원래 외곽이다. 색이 있는 구간은 눈금판을 포함한다. 이 예제는 가로 방향 2D 모델이다. 원래 폭의 44%를 가운데 구간에 배정한다.</p>
+<p><a href="./ConResizeAsia%20-%20%EB%B9%84%EA%B7%A0%EC%A7%88%20%EB%A6%AC%EC%82%AC%EC%9D%B4%EC%A7%95.md">논문 학습 노트</a></p>
+</main>
+<script>
+const width = document.querySelector('#width');
+const protect = document.querySelector('#protect');
+const centerShare = 0.44;
+const halfCenter = centerShare / 2;
+
+function getScales(target, protection) {
+  const center = target + (1 - target) * protection;
+  return { center, side: (target - centerShare * center) / (1 - centerShare) };
+}
+
+function draw(canvas, { center, side }) {
+  const ctx = canvas.getContext('2d');
+  const mapX = (x) => {
+    const distance = Math.abs(x);
+    const scaled = Math.min(distance, halfCenter) * center
+      + Math.max(0, distance - halfCenter) * side;
+    return 360 + Math.sign(x) * scaled * 320;
+  };
+  const left = mapX(-0.5);
+  const right = mapX(0.5);
+  const centerLeft = mapX(-halfCenter);
+  const centerRight = mapX(halfCenter);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#dfe9e4';
+  ctx.fillRect(left, 74, right - left, 262);
+  ctx.fillStyle = '#b8e0ce';
+  ctx.fillRect(centerLeft, 74, centerRight - centerLeft, 262);
+  ctx.strokeStyle = '#41685c';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(left, 74, right - left, 262);
+  ctx.setLineDash([8, 7]);
+  ctx.strokeRect(200, 74, 320, 262);
+  ctx.setLineDash([]);
+
+  ctx.beginPath();
+  ctx.ellipse(360, 205, 60 * center, 60, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#fffdf5';
+  ctx.fill();
+  ctx.strokeStyle = '#173a32';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.lineWidth = 3;
+  for (let tick = 0; tick < 12; tick++) {
+    const angle = tick * Math.PI / 6;
+    ctx.beginPath();
+    ctx.moveTo(360 + 48 * center * Math.cos(angle), 205 + 48 * Math.sin(angle));
+    ctx.lineTo(360 + 54 * center * Math.cos(angle), 205 + 54 * Math.sin(angle));
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(360, 170);
+  ctx.lineTo(360, 205);
+  ctx.lineTo(360 + 28 * center, 218);
+  ctx.stroke();
+}
+
+function render() {
+  const target = Number(width.value);
+  const protection = Number(protect.value) / 100;
+  document.querySelector('#widthValue').value = target.toFixed(2) + '배';
+  document.querySelector('#protectValue').value = protect.value + '%';
+  for (const [id, scales] of [['global', getScales(target, 0)], ['local', getScales(target, protection)]]) {
+    draw(document.querySelector('#' + id), scales);
+    document.querySelector('#' + id + 'Stats').textContent =
+      '가운데 ' + scales.center.toFixed(2) + '배 · 양옆 ' + scales.side.toFixed(2) + '배';
+  }
+}
+
+width.addEventListener('input', render);
+protect.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
