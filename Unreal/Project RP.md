@@ -13,8 +13,8 @@ tags: [Unreal, ProjectRP, 게임개발]
 
 - **우선순위** — 직접 즐기고 싶은 전투를 구현하면서 언리얼을 배운다. 상업 출시는 장기적으로 열어 둔다.
 - **첫 달** — 주 14시간씩 약 56시간. 한 공간에서 한 가지 무기로 인간형 보스 한 명과 싸우는 3인칭 프로토타입을 목표로 한다.
-- **학습 범위** — 언리얼 에디터와 게임플레이 프레임워크, C++ 프로그래밍, 캐릭터 애니메이션, 보스 AI와 전투 설계.
-- **출발점** — Unity 경험은 많고 언리얼은 처음이다. 모델링과 애니메이션 제작 경험이 적어 무료 에셋을 우선 검토한다. 필요한 경우 구매도 고려한다.
+- **학습 범위** — UE5 C++과 Blueprint의 책임 분리, Gameplay Ability System(GAS), 애니메이션과 보스 AI의 동기화.
+- **출발점** — 게임 개발 경력 약 2년. Unity 전투·AI와 C++ 기반 자체 엔진(Vulkan, DX11)의 렌더링·물리·애니메이션·ECS·리소스 관리 구현 경험이 있다. 언리얼은 처음이다. 모델링과 애니메이션 제작 경험이 적어 무료 에셋을 우선 검토한다. 필요한 경우 구매도 고려한다.
 
 ## 전투 방향
 
@@ -41,29 +41,82 @@ tags: [Unreal, ProjectRP, 게임개발]
 - 강공격의 준비 동작은 길게, 실제 타격은 빠르게 구성한다. 실패한 사람이 다음 시도에서 타이밍을 조절할 수 있는지 본다.
 - 짧은 히트 스톱, 금속음, 불꽃, 보스의 경직을 조합한다. 성공 여부와 반격 기회가 화면에서 바로 읽히는지 확인한다.
 
-## 개발 순서
+## 4주 개발 일정
 
-- [ ] **M0** 엔진 버전, IDE, C++ 경험, PC 사양과 프로젝트 생성 여부 확인. 무료 공격·방어·경직 애니메이션과 리타기팅 가능 여부 조사
-- [ ] **M1** 이동, 3인칭 카메라, 타겟 락온
-- [ ] **M2** 기본 공격, 공격 판정, 피격 반응
-- [ ] **M3** 보스의 강공격 한 가지, 패링, 직접 입력하는 특수 반격
-- [ ] **M4** 보스 AI의 접근과 거리 조절, 연속 공격
-- [ ] **M5** 자세 피해 누적, 자세 붕괴, 치명적인 공격
-- [ ] **M6** 사운드와 시각 효과, 타격감, 밸런스, 사망과 재도전 흐름 개선
+2026-12-15 ~ 2027-01-11 · 총 56시간 · 에픽 7개 · 작업 29개  
+첫날은 1시간짜리 작업 두 개, 이후에는 하루 2시간을 배정했다. Jira에서 상태를 관리하고 이 노트에는 설계 근거와 플레이 결과를 기록한다.
 
-> [!important] M3에서 확인할 것
-> 직접 실행해 화면을 확인하고 사람이 플레이한다. 실패했을 때 너무 빨랐는지 늦었는지 알 수 있는가? 성공하면 반격할 순간을 알아볼 수 있는가? 한 번 더 받아치고 싶은가? 문제가 있다면 패턴을 늘리기 전에 원인을 찾는다.
+| 주차 | 기간 | 작업 배분 | 합계 |
+| --- | --- | --- | --- |
+| W1 | 12/15~12/21 | M0 4h · M1 8h · M2 2h | 14h |
+| W2 | 12/22~12/28 | M2 10h · M3 4h | 14h |
+| W3 | 12/29~01/04 | M3 6h · M4 8h | 14h |
+| W4 | 01/05~01/11 | M5 6h · M6 8h | 14h |
 
-### 첫 4주 시간 배분 초안
+> [!important] 12월 31일 · M3 검증
+> 보스 AI를 붙이기 전에 같은 강공격을 반복 재생한다. 실패했을 때 입력이 빨랐는지 늦었는지 알 수 있는가? 성공하면 반격 기회가 보이는가? 다시 도전하고 싶은가? 불분명하면 M4에 앞서 수정한다.
 
-| 주차 | 14시간씩 집중할 내용 |
-| --- | --- |
-| 1주 | 환경 구성, 언리얼 C++ 기초, 이동과 카메라 |
-| 2주 | 애니메이션 적용, 공격과 피격, 패링 실험 |
-| 3주 | 강공격과 반격 검증, 보스 행동과 연계 |
-| 4주 | 자세 시스템, 피드백, 반복 플레이와 조정 |
+### 설계 검토 기준
 
-학습과 시행착오가 길어지면 패턴 수와 연출부터 줄인다. M3의 플레이 테스트 시간을 우선 확보한다.
+- **소유권** — Character와 Controller의 수명을 비교해 ASC의 OwnerActor와 AvatarActor를 정한다. 재빙의 때 초기화와 해제가 대칭인지 확인한다.
+- **전투 상태** — 수치는 AttributeSet, 행동 조건은 Gameplay Tags, 수치 변화는 Gameplay Effect로 표현한다. 입력 버퍼를 누가 소비하고 취소 시 누가 비우는지 정한다.
+- **애니메이션** — Montage 종료, 피격 취소, AI 중단이 겹쳐도 판정과 태그가 남지 않아야 한다. Root Motion과 Motion Warping은 전후 결과를 비교해 채택한다.
+- **AI** — Behavior Tree에서 행동을 고르고 GAS에서 실행한다. 일반 공격과 연속 공격의 차이는 Data Asset으로 실험한다.
+- **분석 범위** — 예상과 실제 동작이 다를 때 엔진 소스와 Unreal Insights로 원인을 좁힌다. 첫 달은 싱글 플레이에 집중하고 네트워크 복제와 예측은 제외한다.
+
+일정이 밀리면 시각 효과, AI 패턴 수, Motion Warping, 자세 회복 규칙 순으로 단순화한다. 패링과 직접 반격의 플레이 테스트 시간은 남겨 둔다.
+
+## 에픽별 작업
+
+### [M0 · 프로젝트 기반과 클래스 책임](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-1) · 4h
+
+- 12/15 · [모듈과 플러그인 구성](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-8) · 1h
+- 12/15 · [Gameplay Framework 책임 설계](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-27) · 1h
+- 12/16 · [무료 모션 호환성 검증](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-9) · 2h
+
+### [M1 · 캐릭터 조작과 GAS 초기화](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-2) · 8h
+
+- 12/17 · [Enhanced Input과 시점 이동](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-13) · 2h
+- 12/18 · [락온과 회전 정책](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-11) · 2h
+- 12/19 · [ASC 초기화와 Ability 부여](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-10) · 2h
+- 12/20 · [AttributeSet과 Gameplay Tags 설계](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-28) · 2h
+
+### [M2 · 애니메이션과 공격 처리](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-3) · 12h
+
+- 12/21 · [IK 리타기팅](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-29) · 2h
+- 12/22 · [AnimInstance와 Montage 전환](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-12) · 2h
+- 12/23 · [Attack Ability와 입력 버퍼](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-30) · 2h
+- 12/24 · [Notify State와 Sweep Trace](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-14) · 2h
+- 12/25 · [Gameplay Effect로 피해 적용](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-31) · 2h
+- 12/26 · [피격과 Ability 인터럽트](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-16) · 2h
+
+### [M3 · 강공격 패링과 수동 반격](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-4) · 10h
+
+- 12/27 · [Guard Ability와 패링 구간](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-15) · 2h
+- 12/28 · [Gameplay Event로 패링 성공 전달](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-18) · 2h
+- 12/29 · [Root Motion과 Motion Warping 실험](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-34) · 2h
+- 12/30 · [Counter Ability와 상태 전환](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-17) · 2h
+- 12/31 · [패링과 반격 조작감 검증](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-19) · 2h
+
+### [M4 · 보스 AI와 공격 연계](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-5) · 8h
+
+- 01/01 · [AIController와 Behavior Tree 구성](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-33) · 2h
+- 01/02 · [거리와 각도에 따른 행동 선택](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-20) · 2h
+- 01/03 · [Data Asset 기반 공격 연계](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-24) · 2h
+- 01/04 · [AI와 GAS의 인터럽트 처리](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-32) · 2h
+
+### [M5 · 자세 붕괴와 전투 밸런스](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-6) · 6h
+
+- 01/05 · [자세 Attribute와 회복](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-21) · 2h
+- 01/06 · [자세 붕괴와 치명타 Ability](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-22) · 2h
+- 01/07 · [공방 루프와 밸런싱](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-35) · 2h
+
+### [M6 · 전투 피드백과 재도전](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-7) · 8h
+
+- 01/08 · [Gameplay Cue와 Niagara·사운드](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-26) · 2h
+- 01/09 · [Hit Stop과 카메라 피드백](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-36) · 2h
+- 01/10 · [HUD와 사망·재도전](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-23) · 2h
+- 01/11 · [통합 플레이 테스트와 회고](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-25) · 2h
 
 ## 협업 방식
 
@@ -71,7 +124,7 @@ tags: [Unreal, ProjectRP, 게임개발]
 
 1. 기능의 목적과 필요한 정보를 먼저 확인한다.
 2. 문제와 대안을 검토하고 구현 계획을 함께 정한다.
-3. 필요한 엔진 개념은 Unity 경험과 연결해 학습한다.
+3. 필요한 엔진 개념은 자체 엔진과 Unity의 구현 방식에 비춰 설계 의도와 비용을 검토한다.
 4. 구현 후 직접 실행하고 화면을 확인한다. 사람이 플레이하기 전까지 완료로 처리하지 않는다.
 5. 반복을 막기 위해 실수와 해결책을 AGENTS.md에 한 줄씩 기록한다.
 
