@@ -12,7 +12,7 @@ tags: [Unreal, ProjectRP, 게임개발]
 ## 프로젝트 목표
 
 - **우선순위** — 직접 즐기고 싶은 전투를 구현하면서 Unreal Engine을 배운다. 상업 출시는 장기적으로 열어 둔다.
-- **첫 달** — 주 14시간씩 약 56시간. 한 공간에서 한 가지 무기로 인간형 보스 한 명과 싸우는 3인칭 Prototype을 목표로 한다.
+- **첫 달** — 주 평균 14시간, 총 56시간. 한 공간에서 한 가지 무기로 인간형 보스 한 명과 싸우는 3인칭 Prototype을 목표로 한다.
 - **학습 범위** — UE5 C++과 Blueprint의 책임 분리, Gameplay Ability System(GAS), Animation과 보스 AI의 동기화.
 - **출발점** — 게임 개발 경력 약 2년. Unity 전투·AI와 C++ 기반 자체 엔진(Vulkan, DX11)의 Rendering·Physics·Animation·ECS·Resource Management 구현 경험이 있다. Unreal Engine은 처음이다. Modeling과 Animation 제작 경험이 적어 무료 Asset을 우선 검토한다. 필요한 경우 구매도 고려한다.
 
@@ -43,17 +43,17 @@ Counter는 직접 입력한다. 먼저 Heavy Attack 한 번을 받아치고 반�
 
 ## 4주 개발 일정
 
-2026-12-15 ~ 2027-01-11 · 총 56시간 · Epic 7개 · 작업 29개  
-첫날은 1시간짜리 작업 두 개, 이후에는 하루 2시간을 배정했다. Jira에서 상태를 관리하고 이 노트에는 설계 근거와 플레이 결과를 기록한다.
+목표 마감일 2027-01-11 · 총 56시간 · Epic 7개 · 작업 29개  
+시간이 날 때 선행 작업을 확인하고 이어서 진행한다. 1~2시간은 작업별 예상 소요 시간이며 여러 번에 나눠 진행할 수 있다. Jira에서 상태를 관리하고 이 노트에는 설계 근거와 플레이 결과를 기록한다.
 
-| 주차 | 기간 | 작업 배분 | 합계 |
-| --- | --- | --- | --- |
-| W1 | 12/15~12/21 | M0 4h · M1 8h · M2 2h | 14h |
-| W2 | 12/22~12/28 | M2 10h · M3 4h | 14h |
-| W3 | 12/29~01/04 | M3 6h · M4 8h | 14h |
-| W4 | 01/05~01/11 | M5 6h · M6 8h | 14h |
+| 주차 | 작업 배분 | 합계 |
+| --- | --- | --- |
+| W1 | M0 4h · M1 8h · M2 2h | 14h |
+| W2 | M2 10h · M3 4h | 14h |
+| W3 | M3 6h · M4 8h | 14h |
+| W4 | M5 6h · M6 8h | 14h |
 
-> [!important] 12월 31일 · M3 검증
+> [!important] M3 검증
 > 보스 AI를 붙이기 전에 같은 Heavy Attack을 반복 재생한다. 실패했을 때 입력이 빨랐는지 늦었는지 알 수 있는가? 성공하면 Counter 기회가 보이는가? 다시 도전하고 싶은가? 불분명하면 M4에 앞서 수정한다.
 
 ### 설계 검토 기준
@@ -71,53 +71,53 @@ Counter는 직접 입력한다. 먼저 Heavy Attack 한 번을 받아치고 반�
 
 ### [M0 · Project Setup과 Class별 역할](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-1) · 4h
 
-- 12/15 · [Module과 Plugin 구성](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-8) · 1h
-- 12/15 · [Gameplay Framework의 Class별 역할](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-27) · 1h
-- 12/16 · [무료 Animation Asset 호환성 검증](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-9) · 2h
+- [Module과 Plugin 구성](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-8) · 1h
+- [Gameplay Framework의 Class별 역할](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-27) · 1h
+- [무료 Animation Asset 호환성 검증](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-9) · 2h
 
 ### [M1 · Character Control과 Gameplay Ability System 초기화](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-2) · 8h
 
-- 12/17 · [Enhanced Input과 Camera 제어](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-13) · 2h
-- 12/18 · [Lock-On과 Rotation 설정](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-11) · 2h
-- 12/19 · [Ability System Component 초기화와 Ability 등록](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-10) · 2h
-- 12/20 · [AttributeSet과 Gameplay Tags 설계](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-28) · 2h
+- [Enhanced Input과 Camera 제어](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-13) · 2h
+- [Lock-On과 Rotation 설정](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-11) · 2h
+- [Ability System Component 초기화와 Ability 등록](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-10) · 2h
+- [AttributeSet과 Gameplay Tags 설계](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-28) · 2h
 
 ### [M2 · Animation과 Hit Detection](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-3) · 12h
 
-- 12/21 · [IK Retargeting](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-29) · 2h
-- 12/22 · [AnimInstance와 Montage 전환](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-12) · 2h
-- 12/23 · [Attack Ability와 Input Buffer](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-30) · 2h
-- 12/24 · [Anim Notify State와 Sweep Trace](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-14) · 2h
-- 12/25 · [Gameplay Effect로 Damage 적용](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-31) · 2h
-- 12/26 · [Hit Reaction과 Ability 취소](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-16) · 2h
+- [IK Retargeting](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-29) · 2h
+- [AnimInstance와 Montage 전환](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-12) · 2h
+- [Attack Ability와 Input Buffer](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-30) · 2h
+- [Anim Notify State와 Sweep Trace](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-14) · 2h
+- [Gameplay Effect로 Damage 적용](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-31) · 2h
+- [Hit Reaction과 Ability 취소](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-16) · 2h
 
 ### [M3 · Heavy Attack Parry와 수동 Counter](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-4) · 10h
 
-- 12/27 · [Guard Ability와 Parry Window](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-15) · 2h
-- 12/28 · [Gameplay Event로 Parry 성공 전달](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-18) · 2h
-- 12/29 · [Root Motion과 Motion Warping 실험](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-34) · 2h
-- 12/30 · [Counter Ability와 State Transition](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-17) · 2h
-- 12/31 · [Parry와 Counter 조작감 검증](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-19) · 2h
+- [Guard Ability와 Parry Window](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-15) · 2h
+- [Gameplay Event로 Parry 성공 전달](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-18) · 2h
+- [Root Motion과 Motion Warping 실험](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-34) · 2h
+- [Counter Ability와 State Transition](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-17) · 2h
+- [Parry와 Counter 조작감 검증](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-19) · 2h
 
 ### [M4 · Boss AI와 Attack Combo](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-5) · 8h
 
-- 01/01 · [AIController와 Behavior Tree 구성](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-33) · 2h
-- 01/02 · [거리와 각도에 따른 AI 행동 선택](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-20) · 2h
-- 01/03 · [Data Asset 기반 Attack Combo](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-24) · 2h
-- 01/04 · [AI와 GAS의 Interrupt 처리](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-32) · 2h
+- [AIController와 Behavior Tree 구성](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-33) · 2h
+- [거리와 각도에 따른 AI 행동 선택](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-20) · 2h
+- [Data Asset 기반 Attack Combo](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-24) · 2h
+- [AI와 GAS의 Interrupt 처리](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-32) · 2h
 
 ### [M5 · Posture Break와 Combat Balance](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-6) · 6h
 
-- 01/05 · [Posture Attribute와 회복](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-21) · 2h
-- 01/06 · [Posture Break와 Critical Hit Ability](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-22) · 2h
-- 01/07 · [Combat Loop와 Balance 조정](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-35) · 2h
+- [Posture Attribute와 회복](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-21) · 2h
+- [Posture Break와 Critical Hit Ability](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-22) · 2h
+- [Combat Loop와 Balance 조정](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-35) · 2h
 
 ### [M6 · Combat Feedback과 Retry](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-7) · 8h
 
-- 01/08 · [Gameplay Cue와 Niagara·Sound](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-26) · 2h
-- 01/09 · [Hit Stop과 Camera Feedback](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-36) · 2h
-- 01/10 · [HUD와 사망 후 Retry](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-23) · 2h
-- 01/11 · [통합 Playtest와 회고](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-25) · 2h
+- [Gameplay Cue와 Niagara·Sound](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-26) · 2h
+- [Hit Stop과 Camera Feedback](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-36) · 2h
+- [HUD와 사망 후 Retry](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-23) · 2h
+- [통합 Playtest와 회고](https://rurain7763-1797157189435.atlassian.net/browse/PROJ-25) · 2h
 
 ## 협업 방식
 
